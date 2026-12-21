@@ -18,6 +18,7 @@ import { AiKnowledgeGuide } from './components/AiKnowledgeGuide';
 import { FaqSection } from './components/FaqSection';
 import { Footer } from './components/Footer';
 import { Reveal } from './components/Reveal';
+import { LoadingScreen } from './components/LoadingScreen';
 import {
   LegalAndInfoPage,
   type PageRoute,
@@ -51,6 +52,8 @@ const ROUTE_TITLES: Record<PageRoute, string> = {
 
 export function App() {
   const [route, setRoute] = useState<PageRoute>(getInitialRoute);
+  const [isLoadingScreen, setIsLoadingScreen] = useState(true);
+  const [loadingLabel, setLoadingLabel] = useState('LOADING BEPRO.AI');
   const [activeFilter, setActiveFilter] = useState<FilterTab>('ALL');
   const [unlockedIds, setUnlockedIds] = useState<Set<string>>(() => new Set());
   const [unlockedPromptTexts, setUnlockedPromptTexts] = useState<
@@ -86,6 +89,13 @@ export function App() {
   const isFullVaultUnlocked = paidPromptIds.every((id) => unlockedIds.has(id));
 
   useEffect(() => {
+    const timer = window.setTimeout(() => {
+      setIsLoadingScreen(false);
+    }, 420);
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  useEffect(() => {
     document.title = ROUTE_TITLES[route];
   }, [route]);
 
@@ -98,26 +108,42 @@ export function App() {
   }, []);
 
   const handleNavigate = (path: PageRoute) => {
-    if (window.location.pathname !== path) {
-      window.history.pushState({}, '', path);
+    if (window.location.pathname === path) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
     }
-    setRoute(path);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    setLoadingLabel('LOADING PAGE');
+    setIsLoadingScreen(true);
+    window.setTimeout(() => {
+      window.history.pushState({}, '', path);
+      setRoute(path);
+      window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+      window.setTimeout(() => {
+        setIsLoadingScreen(false);
+      }, 220);
+    }, 140);
   };
 
   const handleNavigateHome = (hash?: string) => {
     if (route !== '/') {
-      window.history.pushState({}, '', hash ? `/${hash}` : '/');
-      setRoute('/');
-      if (hash) {
+      setLoadingLabel('LOADING VAULT');
+      setIsLoadingScreen(true);
+      window.setTimeout(() => {
+        window.history.pushState({}, '', hash ? `/${hash}` : '/');
+        setRoute('/');
+        if (hash) {
+          window.setTimeout(() => {
+            document
+              .getElementById(hash.replace(/^#/, ''))
+              ?.scrollIntoView({ behavior: 'smooth' });
+          }, 80);
+        } else {
+          window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+        }
         window.setTimeout(() => {
-          document
-            .getElementById(hash.replace(/^#/, ''))
-            ?.scrollIntoView({ behavior: 'smooth' });
-        }, 80);
-      } else {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      }
+          setIsLoadingScreen(false);
+        }, 220);
+      }, 140);
       return;
     }
 
@@ -265,6 +291,7 @@ export function App() {
 
   return (
     <div className="min-h-screen bg-[#F8F9FA] text-[#111111]">
+      <LoadingScreen isVisible={isLoadingScreen} label={loadingLabel} />
       <Navbar
         onOpenFullVault={handleOpenFullVault}
         onFilterFree={() => setActiveFilter('FREE (2)')}
