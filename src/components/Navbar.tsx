@@ -27,44 +27,23 @@ export const Navbar: React.FC<NavbarProps> = ({
   return (
     <header className="relative z-40 w-full bg-[#2132D9] border-b border-white/15">
       <div className="mx-auto flex max-w-[1360px] items-center justify-between px-5 py-4 lg:px-10 lg:py-5">
-        {/* Left: Minimal geometric logo mark + wordmark */}
+        {/* Left: Bepro.ai Logo */}
         <a
           href="/"
           onClick={(e) => {
             e.preventDefault();
             onNavigateHome();
           }}
-          className="flex items-center gap-2.5 text-white focus:outline-none"
+          aria-label="Bepro.ai Home"
+          className="flex items-center focus:outline-none"
         >
-          <svg
-            width="28"
-            height="28"
-            viewBox="0 0 28 28"
-            fill="none"
-            xmlns="http://www.w3.org/2000/svg"
-            aria-hidden="true"
-            className="shrink-0"
-          >
-            <rect
-              x="1.5"
-              y="1.5"
-              width="25"
-              height="25"
-              rx="6"
-              stroke="#FFFFFF"
-              strokeWidth="2"
-            />
-            <path
-              d="M8.5 10L14 19.5L19.5 10"
-              stroke="#D4FA33"
-              strokeWidth="2.5"
-              strokeLinecap="square"
-              strokeLinejoin="miter"
-            />
-          </svg>
-          <span className="font-display text-[11px] sm:text-sm font-extrabold uppercase tracking-[0.05em] sm:tracking-[0.06em] text-white">
-            BEPRO.AI
-          </span>
+          <img
+            src="/logo.png"
+            alt="Bepro.ai"
+            width={774}
+            height={252}
+            className="h-8 sm:h-10 w-auto object-contain"
+          />
         </a>
 
         {/* Center Links */}

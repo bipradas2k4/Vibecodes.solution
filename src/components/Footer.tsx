@@ -22,9 +22,16 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
             <a
               href="/"
               onClick={(e) => handleRouteClick(e, '/')}
-              className="font-display text-base font-black uppercase tracking-[0.06em] text-white hover:text-[#D4FA33]"
+              aria-label="Bepro.ai Home"
+              className="inline-block focus:outline-none"
             >
-              BEPRO.AI
+              <img
+                src="/logo.png"
+                alt="Bepro.ai"
+                width={774}
+                height={252}
+                className="h-9 w-auto object-contain"
+              />
             </a>
             <p className="mt-2 text-xs text-white/60 max-w-sm">
               Curated engineering system prompts for shipping secure,
