@@ -39,13 +39,13 @@ function getInitialRoute(): PageRoute {
 }
 
 const ROUTE_TITLES: Record<PageRoute, string> = {
-  '/': 'Vibecodes.solution — Battle-Tested Security Prompts for AI Coders',
-  '/about': 'About Us — Vibecodes.solution',
-  '/contact': 'Contact Us — Vibecodes.solution',
-  '/privacy-policy': 'Privacy Policy — Vibecodes.solution',
-  '/terms': 'Terms & Conditions — Vibecodes.solution',
-  '/refund-policy': 'Cancellation & Refund Policy — Vibecodes.solution',
-  '/shipping-delivery': 'Shipping & Digital Delivery Policy — Vibecodes.solution',
+  '/': 'Bepro.ai — Battle-Tested Security Prompts for AI Coders',
+  '/about': 'About Us — Bepro.ai',
+  '/contact': 'Contact Us — Bepro.ai',
+  '/privacy-policy': 'Privacy Policy — Bepro.ai',
+  '/terms': 'Terms & Conditions — Bepro.ai',
+  '/refund-policy': 'Cancellation & Refund Policy — Bepro.ai',
+  '/shipping-delivery': 'Shipping & Digital Delivery Policy — Bepro.ai',
 };
 
 export function App() {
@@ -209,7 +209,7 @@ export function App() {
     try {
       const result = await startRazorpayCheckout({
         itemType: 'full_vault',
-        title: 'Vibecodes.solution Full Vault (All Pro Prompts)',
+        title: 'Bepro.ai Full Vault (All Pro Prompts)',
       });
       if (result.verified) {
         setUnlockedIds(new Set(result.unlockedIds));

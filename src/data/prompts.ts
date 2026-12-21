@@ -13,7 +13,7 @@ export interface PromptItem {
 }
 
 /**
- * Curated prompt catalog for Vibecodes.solution.
+ * Curated prompt catalog for Bepro.ai.
  * Free prompt bodies live here; Pro prompt bodies live strictly server-side
  * in server/proPrompts.mjs and are returned only after verified Razorpay payment.
  */

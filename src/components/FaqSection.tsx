@@ -12,8 +12,8 @@ const FAQ_ITEMS: FaqItem[] = [
     a: 'Drop our Environment Variable & Gitignore Hardener and API Key Leak Prevention Guard prompts into your .cursorrules, .antigravityrules, or system instructions. They force the AI agent to keep secrets in server-only modules, ban NEXT_PUBLIC_ or VITE_ prefixes on private keys, and validate env schemas at boot.',
   },
   {
-    q: 'WHAT IS VIBECODES.SOLUTION?',
-    a: 'Vibecodes.solution is a curated marketplace of battle-tested engineering system prompts designed to stop AI coding tools from shipping broken authentication, SQL injection bugs, exposed secrets, rate-limiting gaps, and messy refactors.',
+    q: 'WHAT IS BEPRO.AI?',
+    a: 'Bepro.ai is a curated marketplace of battle-tested engineering system prompts designed to stop AI coding tools from shipping broken authentication, SQL injection bugs, exposed secrets, rate-limiting gaps, and messy refactors.',
   },
   {
     q: 'ARE THE FREE SECURITY PROMPTS FREE TO USE IN COMMERCIAL PROJECTS?',

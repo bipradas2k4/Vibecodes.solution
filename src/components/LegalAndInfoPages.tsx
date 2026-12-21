@@ -20,7 +20,7 @@ const PAGE_META: Record<
   { badge: string; title: string; subtitle: string; updated: string }
 > = {
   '/about': {
-    badge: 'ABOUT VIBECODES.SOLUTION',
+    badge: 'ABOUT BEPRO.AI',
     title: 'BUILT TO STOP VULNERABLE AI CODE',
     subtitle:
       'Independent security engineering prompt library founded by Bipra Das to help developers ship production-safe software with AI coding assistants.',
@@ -37,14 +37,14 @@ const PAGE_META: Record<
     badge: 'LEGAL & ADSENSE COMPLIANCE',
     title: 'PRIVACY POLICY',
     subtitle:
-      'How Vibecodes.solution handles entitlement cookies, Razorpay payment verification, and Google AdSense / Search Console disclosures.',
+      'How Bepro.ai handles entitlement cookies, Razorpay payment verification, and Google AdSense / Search Console disclosures.',
     updated: 'December 21, 2026',
   },
   '/terms': {
     badge: 'LEGAL TERMS',
     title: 'TERMS & CONDITIONS',
     subtitle:
-      'Licensing terms, acceptable use, intellectual property rights, and governing law for Vibecodes.solution digital prompt products.',
+      'Licensing terms, acceptable use, intellectual property rights, and governing law for Bepro.ai digital prompt products.',
     updated: 'December 21, 2026',
   },
   '/refund-policy': {
@@ -58,7 +58,7 @@ const PAGE_META: Record<
     badge: 'DIGITAL FULFILLMENT',
     title: 'SHIPPING & DIGITAL DELIVERY POLICY',
     subtitle:
-      'All Vibecodes.solution products are 100% digital software rulesets delivered instantaneously after payment verification.',
+      'All Bepro.ai products are 100% digital software rulesets delivered instantaneously after payment verification.',
     updated: 'December 21, 2026',
   },
 };
@@ -93,7 +93,7 @@ export const LegalAndInfoPage: React.FC<LegalPageProps> = ({
             {meta.subtitle}
           </p>
           <p className="mt-3 text-[11px] font-bold uppercase tracking-[0.12em] text-[#5A6072]">
-            LAST UPDATED: {meta.updated} · OPERATED BY VIBECODES.SOLUTION
+            LAST UPDATED: {meta.updated} · OPERATED BY BEPRO.AI
           </p>
 
           <div className="my-8 h-px w-full bg-[#E2E5EB]" />
@@ -110,7 +110,7 @@ export const LegalAndInfoPage: React.FC<LegalPageProps> = ({
                   delivery—but default prompts frequently produce exposed
                   client-side API keys, raw SQL interpolation, missing
                   authentication checks, unverified payment webhooks, and N+1
-                  query bottlenecks. Vibecodes.solution exists to eliminate
+                  query bottlenecks. Bepro.ai exists to eliminate
                   those production vulnerabilities before code is ever committed.
                 </p>
               </div>
@@ -139,7 +139,7 @@ export const LegalAndInfoPage: React.FC<LegalPageProps> = ({
                   </strong>{' '}
                   · Support:{' '}
                   <strong className="text-[#111111]">
-                    support@vibecodes.solution
+                    support@bepro.ai
                   </strong>
                 </p>
               </div>
@@ -159,14 +159,14 @@ export const LegalAndInfoPage: React.FC<LegalPageProps> = ({
                 </p>
                 <div className="space-y-3 rounded-xl bg-[#F8F9FA] border border-[#E2E5EB] p-5 text-xs text-[#111111]">
                   <p>
-                    <strong>Business Name:</strong> Vibecodes.solution
+                    <strong>Business Name:</strong> Bepro.ai
                   </p>
                   <p>
                     <strong>Proprietor:</strong> Bipra Das
                   </p>
                   <p className="flex items-center gap-2">
                     <Mail className="h-3.5 w-3.5 text-[#2132D9]" strokeWidth={2} />
-                    <span>support@vibecodes.solution</span>
+                    <span>support@bepro.ai</span>
                   </p>
                   <p className="flex items-center gap-2">
                     <MapPin className="h-3.5 w-3.5 text-[#2132D9]" strokeWidth={2} />
@@ -260,7 +260,7 @@ export const LegalAndInfoPage: React.FC<LegalPageProps> = ({
                 1. INFORMATION WE COLLECT
               </h2>
               <p>
-                Vibecodes.solution operates without requiring user accounts for
+                Bepro.ai operates without requiring user accounts for
                 browsing free prompts. When you purchase a Pro prompt (₹29) or
                 the Lifetime Vault (₹999), checkout is processed securely by
                 Razorpay. We do not collect or store your credit/debit card
@@ -304,7 +304,7 @@ export const LegalAndInfoPage: React.FC<LegalPageProps> = ({
                 You may request deletion or clarification of any support
                 correspondence by emailing{' '}
                 <strong className="text-[#111111]">
-                  support@vibecodes.solution
+                  support@bepro.ai
                 </strong>
                 .
               </p>
@@ -319,7 +319,7 @@ export const LegalAndInfoPage: React.FC<LegalPageProps> = ({
               <p>
                 Free prompts may be used in unlimited personal and commercial
                 software projects. Upon verified purchase of a Pro prompt (₹29)
-                or the Lifetime Vault (₹999), Vibecodes.solution grants you a
+                or the Lifetime Vault (₹999), Bepro.ai grants you a
                 non-exclusive, non-transferable, lifetime license to use and
                 modify the prompts for your personal and commercial client
                 projects.
@@ -329,7 +329,7 @@ export const LegalAndInfoPage: React.FC<LegalPageProps> = ({
               </h2>
               <p>
                 You may not resell, redistribute, publish, or bundle the paid
-                Vibecodes.solution prompt texts as a competing prompt pack,
+                Bepro.ai prompt texts as a competing prompt pack,
                 template marketplace, or public repository.
               </p>
               <h2 className="font-display text-base font-extrabold uppercase text-[#111111]">
@@ -338,7 +338,7 @@ export const LegalAndInfoPage: React.FC<LegalPageProps> = ({
               <p>
                 Our security prompts enforce industry best practices, but
                 software security depends on your full implementation, hosting
-                environment, and independent code review. Vibecodes.solution is
+                environment, and independent code review. Bepro.ai is
                 provided &ldquo;as is&rdquo; without warranty of any kind.
               </p>
               <h2 className="font-display text-base font-extrabold uppercase text-[#111111]">
@@ -357,7 +357,7 @@ export const LegalAndInfoPage: React.FC<LegalPageProps> = ({
                 1. DIGITAL PRODUCT NATURE
               </h2>
               <p>
-                Because Vibecodes.solution provides instant digital access to
+                Because Bepro.ai provides instant digital access to
                 downloadable and copyable engineering system prompts (₹29 per
                 single prompt or ₹999 for the Lifetime Vault), all sales are
                 generally final once the prompt content has been unlocked.
@@ -389,7 +389,7 @@ export const LegalAndInfoPage: React.FC<LegalPageProps> = ({
                 back to your original payment method via Razorpay. To request a
                 refund, email{' '}
                 <strong className="text-[#111111]">
-                  support@vibecodes.solution
+                  support@bepro.ai
                 </strong>{' '}
                 with your Razorpay Payment ID.
               </p>
@@ -402,7 +402,7 @@ export const LegalAndInfoPage: React.FC<LegalPageProps> = ({
                 1. 100% DIGITAL INSTANT DELIVERY
               </h2>
               <p>
-                Vibecodes.solution sells digital software engineering prompt
+                Bepro.ai sells digital software engineering prompt
                 packs only. There are{' '}
                 <strong className="text-[#111111]">
                   no physical goods shipped
@@ -426,7 +426,7 @@ export const LegalAndInfoPage: React.FC<LegalPageProps> = ({
                 If your payment succeeds but your prompts do not unlock
                 immediately, contact{' '}
                 <strong className="text-[#111111]">
-                  support@vibecodes.solution
+                  support@bepro.ai
                 </strong>{' '}
                 with your Razorpay Order/Payment ID for manual fulfillment
                 within 24 hours.

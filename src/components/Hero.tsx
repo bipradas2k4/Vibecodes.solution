@@ -44,7 +44,7 @@ export const Hero: React.FC = () => {
 
             <img
               src="/hero-portrait.png"
-              alt="Founder of Vibecodes.solution"
+              alt="Founder of Bepro.ai"
               width={536}
               height={1200}
               loading="eager"

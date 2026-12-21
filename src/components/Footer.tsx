@@ -24,7 +24,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
               onClick={(e) => handleRouteClick(e, '/')}
               className="font-display text-base font-black uppercase tracking-[0.06em] text-white hover:text-[#D4FA33]"
             >
-              VIBECODES.SOLUTION
+              BEPRO.AI
             </a>
             <p className="mt-2 text-xs text-white/60 max-w-sm">
               Curated engineering system prompts for shipping secure,
@@ -112,8 +112,8 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
         </div>
 
         <div className="mt-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-[11px] uppercase tracking-[0.12em] text-white/50">
-          <span>© 2026 VIBECODES.SOLUTION. ALL RIGHTS RESERVED.</span>
-          <span>SUPPORT@VIBECODES.SOLUTION · WEST BENGAL, INDIA</span>
+          <span>© 2026 BEPRO.AI. ALL RIGHTS RESERVED.</span>
+          <span>SUPPORT@BEPRO.AI · WEST BENGAL, INDIA</span>
         </div>
       </div>
     </footer>

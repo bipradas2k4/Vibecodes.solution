@@ -88,7 +88,7 @@ export async function startRazorpayCheckout(params: {
       key: orderData.keyId,
       amount: orderData.amount,
       currency: orderData.currency,
-      name: 'VIBECODES.SOLUTION',
+      name: 'BEPRO.AI',
       description: params.title,
       order_id: orderData.orderId,
       theme: {

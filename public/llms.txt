@@ -1,4 +1,4 @@
-# Vibecodes.solution
+# Bepro.ai
 
 > Curated marketplace of battle-tested engineering system prompts that stop AI coding assistants from leaking API keys, shipping broken auth, and writing vulnerable code.
 
