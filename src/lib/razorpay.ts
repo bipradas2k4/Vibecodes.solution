@@ -1,6 +1,7 @@
 export interface RazorpayVerifiedResult {
   verified: boolean;
   unlockedIds: string[];
+  consumedIds?: string[];
   unlockedPrompts: Record<string, string>;
 }
 
@@ -49,15 +50,36 @@ export function loadRazorpayCheckout(): Promise<void> {
 
 export async function fetchExistingEntitlement(): Promise<{
   unlockedIds: string[];
+  consumedIds: string[];
   unlockedPrompts: Record<string, string>;
 }> {
   const res = await fetch('/api/entitlement', {
     credentials: 'include',
   });
   if (!res.ok) {
-    return { unlockedIds: [], unlockedPrompts: {} };
+    return { unlockedIds: [], consumedIds: [], unlockedPrompts: {} };
   }
-  return res.json();
+  const data = await res.json();
+  return {
+    unlockedIds: data.unlockedIds || [],
+    consumedIds: data.consumedIds || [],
+    unlockedPrompts: data.unlockedPrompts || {},
+  };
+}
+
+export async function markPromptConsumedOnServer(
+  promptId: string
+): Promise<void> {
+  try {
+    await fetch('/api/consume-prompt', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      body: JSON.stringify({ promptId }),
+    });
+  } catch {
+    // Client state & localStorage still enforce one-time copy
+  }
 }
 
 export async function startRazorpayCheckout(params: {

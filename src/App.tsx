@@ -3,6 +3,7 @@ import { Check } from 'lucide-react';
 import { PROMPTS_DATA, type PromptItem } from './data/prompts';
 import {
   fetchExistingEntitlement,
+  markPromptConsumedOnServer,
   startRazorpayCheckout,
 } from './lib/razorpay';
 import { Navbar } from './components/Navbar';
@@ -50,12 +51,29 @@ const ROUTE_TITLES: Record<PageRoute, string> = {
   '/shipping-delivery': 'Shipping & Digital Delivery Policy — Bepro.ai',
 };
 
+const CONSUMED_STORAGE_KEY = 'bepro_consumed_prompts';
+
+function getStoredConsumedIds(): Set<string> {
+  if (typeof window === 'undefined') return new Set();
+  try {
+    const raw = window.localStorage.getItem(CONSUMED_STORAGE_KEY);
+    if (!raw) return new Set();
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? new Set(parsed) : new Set();
+  } catch {
+    return new Set();
+  }
+}
+
 export function App() {
   const [route, setRoute] = useState<PageRoute>(getInitialRoute);
   const [isLoadingScreen, setIsLoadingScreen] = useState(true);
   const [loadingLabel, setLoadingLabel] = useState('LOADING BEPRO.AI');
   const [activeFilter, setActiveFilter] = useState<FilterTab>('ALL');
   const [unlockedIds, setUnlockedIds] = useState<Set<string>>(() => new Set());
+  const [consumedIds, setConsumedIds] = useState<Set<string>>(
+    getStoredConsumedIds
+  );
   const [unlockedPromptTexts, setUnlockedPromptTexts] = useState<
     Record<string, string>
   >({});
@@ -162,6 +180,20 @@ export function App() {
       fetchExistingEntitlement()
         .then((data) => {
           if (!active) return;
+          if (data.consumedIds.length > 0) {
+            setConsumedIds((prev) => {
+              const merged = new Set([...prev, ...data.consumedIds]);
+              try {
+                window.localStorage.setItem(
+                  CONSUMED_STORAGE_KEY,
+                  JSON.stringify([...merged])
+                );
+              } catch {
+                // ignore storage errors
+              }
+              return merged;
+            });
+          }
           if (data.unlockedIds.length > 0) {
             setUnlockedIds(new Set(data.unlockedIds));
             setUnlockedPromptTexts(data.unlockedPrompts);
@@ -199,9 +231,37 @@ export function App() {
     }, 2600);
   };
 
+  const consumePaidPrompt = (promptId: string) => {
+    setConsumedIds((prev) => {
+      const next = new Set(prev);
+      next.add(promptId);
+      try {
+        window.localStorage.setItem(
+          CONSUMED_STORAGE_KEY,
+          JSON.stringify([...next])
+        );
+      } catch {
+        // ignore storage errors
+      }
+      return next;
+    });
+    setUnlockedPromptTexts((prev) => {
+      const next = { ...prev };
+      delete next[promptId];
+      return next;
+    });
+    void markPromptConsumedOnServer(promptId);
+  };
+
   const handleCopyPrompt = async (prompt: PromptItem) => {
-    if (!prompt.isFree && (!unlockedIds.has(prompt.id) || !prompt.fullPrompt)) {
-      return;
+    if (!prompt.isFree) {
+      if (
+        !unlockedIds.has(prompt.id) ||
+        consumedIds.has(prompt.id) ||
+        !prompt.fullPrompt
+      ) {
+        return;
+      }
     }
     try {
       await navigator.clipboard.writeText(prompt.fullPrompt);
@@ -214,7 +274,12 @@ export function App() {
       document.body.removeChild(textarea);
     }
     setCopiedId(prompt.id);
-    showToast(`COPIED: ${prompt.title.toUpperCase()}`);
+    if (!prompt.isFree) {
+      consumePaidPrompt(prompt.id);
+      showToast('COPIED (1/1) — PROMPT NOW LOCKED');
+    } else {
+      showToast(`COPIED: ${prompt.title.toUpperCase()}`);
+    }
     window.setTimeout(() => {
       setCopiedId((prev) => (prev === prompt.id ? null : prev));
     }, 2000);
@@ -231,11 +296,24 @@ export function App() {
       });
       if (result.verified) {
         setUnlockedIds(new Set(result.unlockedIds));
+        setConsumedIds((prev) => {
+          const next = new Set(prev);
+          next.delete(prompt.id);
+          try {
+            window.localStorage.setItem(
+              CONSUMED_STORAGE_KEY,
+              JSON.stringify([...next])
+            );
+          } catch {
+            // ignore
+          }
+          return next;
+        });
         setUnlockedPromptTexts((prev) => ({
           ...prev,
           ...result.unlockedPrompts,
         }));
-        showToast('PAYMENT VERIFIED — PROMPT UNLOCKED');
+        showToast('PAYMENT VERIFIED — COPY ONCE BEFORE CLOSING');
       }
     } catch (err) {
       setPaymentError(
@@ -258,13 +336,19 @@ export function App() {
       });
       if (result.verified) {
         setUnlockedIds(new Set(result.unlockedIds));
+        setConsumedIds(new Set());
+        try {
+          window.localStorage.removeItem(CONSUMED_STORAGE_KEY);
+        } catch {
+          // ignore
+        }
         setUnlockedPromptTexts((prev) => ({
           ...prev,
           ...result.unlockedPrompts,
         }));
         setIsFullVaultModal(false);
         setModalPromptId(null);
-        showToast('PAYMENT VERIFIED — FULL VAULT UNLOCKED');
+        showToast('VAULT UNLOCKED — COPY EACH PROMPT ONCE');
       }
     } catch (err) {
       setPaymentError(
@@ -312,6 +396,7 @@ export function App() {
                 activeFilter={activeFilter}
                 onFilterChange={setActiveFilter}
                 unlockedIds={unlockedIds}
+                consumedIds={consumedIds}
                 copiedId={copiedId}
                 onCopyPrompt={handleCopyPrompt}
                 onOpenModal={(prompt) => {
@@ -363,11 +448,20 @@ export function App() {
             ? modalPrompt.isFree || unlockedIds.has(modalPrompt.id)
             : false
         }
+        isConsumed={
+          modalPrompt
+            ? !modalPrompt.isFree && consumedIds.has(modalPrompt.id)
+            : false
+        }
         isCopied={modalPrompt ? copiedId === modalPrompt.id : false}
         isProcessingPayment={isProcessingPayment}
         paymentError={paymentError}
         onClose={handleCloseModal}
         onCopyPrompt={handleCopyPrompt}
+        onConsumeExport={(p) => {
+          consumePaidPrompt(p.id);
+          showToast('EXPORTED (1/1) — PROMPT NOW LOCKED');
+        }}
         onPaySingle={handlePaySingle}
         onPayFullVault={handlePayFullVault}
       />

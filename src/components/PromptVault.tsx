@@ -24,6 +24,7 @@ interface PromptVaultProps {
   activeFilter: FilterTab;
   onFilterChange: (tab: FilterTab) => void;
   unlockedIds: Set<string>;
+  consumedIds: Set<string>;
   copiedId: string | null;
   onCopyPrompt: (prompt: PromptItem) => void;
   onOpenModal: (prompt: PromptItem) => void;
@@ -35,6 +36,7 @@ export const PromptVault: React.FC<PromptVaultProps> = ({
   activeFilter,
   onFilterChange,
   unlockedIds,
+  consumedIds,
   copiedId,
   onCopyPrompt,
   onOpenModal,
@@ -115,7 +117,9 @@ export const PromptVault: React.FC<PromptVaultProps> = ({
         {/* 3-Column Prompt Grid */}
         <div className="mt-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {filteredPrompts.map((prompt) => {
-            const isUnlocked = prompt.isFree || unlockedIds.has(prompt.id);
+            const isConsumed = !prompt.isFree && consumedIds.has(prompt.id);
+            const isUnlocked =
+              prompt.isFree || (unlockedIds.has(prompt.id) && !isConsumed);
             const isCopied = copiedId === prompt.id;
             const isLime = prompt.isFeaturedLime;
 
@@ -149,10 +153,15 @@ export const PromptVault: React.FC<PromptVaultProps> = ({
                       >
                         FREE
                       </span>
+                    ) : isConsumed ? (
+                      <span className="inline-flex items-center gap-1 rounded-full bg-[#111111] px-3 py-1 text-[10px] font-extrabold uppercase tracking-[0.12em] text-[#D4FA33]">
+                        <Lock className="h-3 w-3" strokeWidth={2} />
+                        COPY USED
+                      </span>
                     ) : isUnlocked ? (
                       <span className="inline-flex items-center gap-1 rounded-full bg-[#2132D9] px-3 py-1 text-[10px] font-extrabold uppercase tracking-[0.12em] text-white">
                         <ShieldCheck className="h-3 w-3" strokeWidth={2} />
-                        UNLOCKED
+                        UNLOCKED · 1 COPY
                       </span>
                     ) : (
                       <span className="inline-flex items-center gap-1 rounded-full bg-[#F8F9FA] border border-[#E2E5EB] px-3 py-1 text-[10px] font-extrabold uppercase tracking-[0.12em] text-[#111111]">
@@ -201,23 +210,36 @@ export const PromptVault: React.FC<PromptVaultProps> = ({
                       {prompt.previewSnippet}
                     </pre>
 
-                    {/* Centered Lock Overlay for Paid Locked Prompts */}
+                    {/* Centered Lock Overlay for Paid Locked or Consumed Prompts */}
                     {!isUnlocked && (
-                      <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-[#111111]/55 p-4 text-center">
+                      <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-[#111111]/65 p-4 text-center">
                         <div className="inline-flex items-center gap-1.5 rounded-full bg-white border border-[#111111] px-3 py-1 text-[10px] font-extrabold uppercase tracking-[0.12em] text-[#111111]">
                           <Lock className="h-3 w-3" strokeWidth={2} />
-                          <span>PRO VAULT · ₹{prompt.price}</span>
+                          <span>
+                            {isConsumed
+                              ? 'ONE-TIME COPY USED'
+                              : `PRO VAULT · ₹${prompt.price}`}
+                          </span>
                         </div>
-                        <button
-                          type="button"
-                          onClick={() => onOpenModal(prompt)}
-                          className="mt-2.5 rounded-full bg-[#D4FA33] border border-[#111111] px-4 py-1.5 text-[11px] font-extrabold uppercase tracking-[0.1em] text-[#111111] transition-colors hover:bg-white cursor-pointer"
-                        >
-                          UNLOCK PROMPT
-                        </button>
+                        {!isConsumed && (
+                          <button
+                            type="button"
+                            onClick={() => onOpenModal(prompt)}
+                            className="mt-2.5 rounded-full bg-[#D4FA33] border border-[#111111] px-4 py-1.5 text-[11px] font-extrabold uppercase tracking-[0.1em] text-[#111111] transition-colors hover:bg-white cursor-pointer"
+                          >
+                            UNLOCK PROMPT
+                          </button>
+                        )}
                       </div>
                     )}
                   </div>
+
+                  {/* One-time copy warning on unlocked paid card */}
+                  {!prompt.isFree && isUnlocked && !isConsumed && (
+                    <p className="mt-2.5 text-[11px] font-bold uppercase tracking-[0.06em] text-[#2132D9]">
+                      Warning: Copy once now — locks permanently after copy.
+                    </p>
+                  )}
 
                   {/* Card Action Bar */}
                   <div className="mt-4 flex items-center gap-2.5">
@@ -241,7 +263,9 @@ export const PromptVault: React.FC<PromptVaultProps> = ({
                           ) : (
                             <>
                               <Copy className="h-3.5 w-3.5" strokeWidth={2} />
-                              <span>COPY PROMPT</span>
+                              <span>
+                                {prompt.isFree ? 'COPY PROMPT' : 'COPY ONCE'}
+                              </span>
                             </>
                           )}
                         </button>
@@ -259,6 +283,15 @@ export const PromptVault: React.FC<PromptVaultProps> = ({
                           <span>PREVIEW</span>
                         </button>
                       </>
+                    ) : isConsumed ? (
+                      <button
+                        type="button"
+                        disabled
+                        className="w-full inline-flex items-center justify-center gap-2 rounded-full border border-[#E2E5EB] bg-[#F8F9FA] px-4 py-2.5 text-[11px] font-extrabold uppercase tracking-[0.1em] text-[#5A6072] cursor-not-allowed"
+                      >
+                        <Lock className="h-3.5 w-3.5" strokeWidth={2} />
+                        <span>COPY USED (LOCKED)</span>
+                      </button>
                     ) : (
                       <button
                         type="button"

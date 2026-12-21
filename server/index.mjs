@@ -54,10 +54,11 @@ function timingSafeHexEqual(a, b) {
   return crypto.timingSafeEqual(bufA, bufB);
 }
 
-function signEntitlementToken(unlockedIds) {
+function signEntitlementToken(unlockedIds, consumedIds = []) {
   const payload = Buffer.from(
     JSON.stringify({
       ids: [...new Set(unlockedIds)],
+      consumed: [...new Set(consumedIds)],
       iat: Date.now(),
     })
   ).toString('base64url');
@@ -69,36 +70,50 @@ function signEntitlementToken(unlockedIds) {
 }
 
 function verifyEntitlementToken(token) {
-  if (!token || !token.includes('.')) return [];
+  if (!token || !token.includes('.')) return { ids: [], consumed: [] };
   const [payload, sig] = token.split('.');
-  if (!payload || !sig) return [];
+  if (!payload || !sig) return { ids: [], consumed: [] };
   const expectedSig = crypto
     .createHmac('sha256', ENTITLEMENT_SECRET)
     .update(payload)
     .digest('base64url');
 
-  if (!timingSafeHexEqual(sig, expectedSig)) return [];
+  if (!timingSafeHexEqual(sig, expectedSig)) return { ids: [], consumed: [] };
 
   try {
     const parsed = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8'));
-    if (!Array.isArray(parsed.ids)) return [];
-    return parsed.ids.filter((id) => typeof id === 'string' && id in PRO_PROMPTS);
+    const ids = Array.isArray(parsed.ids)
+      ? parsed.ids.filter((id) => typeof id === 'string' && id in PRO_PROMPTS)
+      : [];
+    const consumed = Array.isArray(parsed.consumed)
+      ? parsed.consumed.filter((id) => typeof id === 'string' && id in PRO_PROMPTS)
+      : [];
+    return { ids, consumed };
   } catch {
-    return [];
+    return { ids: [], consumed: [] };
   }
 }
 
-function buildUnlockedPayload(unlockedIds) {
-  const validIds = [...new Set(unlockedIds)].filter((id) => id in PRO_PROMPTS);
+function buildUnlockedPayload(unlockedIds, consumedIds = []) {
+  const validConsumed = new Set(
+    [...new Set(consumedIds)].filter((id) => id in PRO_PROMPTS)
+  );
+  const validIds = [...new Set(unlockedIds)].filter(
+    (id) => id in PRO_PROMPTS && !validConsumed.has(id)
+  );
   const unlockedPrompts = {};
   for (const id of validIds) {
     unlockedPrompts[id] = PRO_PROMPTS[id].fullPrompt;
   }
-  return { unlockedIds: validIds, unlockedPrompts };
+  return {
+    unlockedIds: validIds,
+    consumedIds: [...validConsumed],
+    unlockedPrompts,
+  };
 }
 
-function setEntitlementCookie(res, unlockedIds) {
-  const token = signEntitlementToken(unlockedIds);
+function setEntitlementCookie(res, unlockedIds, consumedIds = []) {
+  const token = signEntitlementToken(unlockedIds, consumedIds);
   res.cookie(COOKIE_NAME, token, {
     httpOnly: true,
     sameSite: 'lax',
@@ -198,8 +213,23 @@ app.get('/api/health', (_req, res) => {
 
 app.get('/api/entitlement', (req, res) => {
   const cookies = parseCookies(req.headers.cookie);
-  const existingIds = verifyEntitlementToken(cookies[COOKIE_NAME]);
-  res.json(buildUnlockedPayload(existingIds));
+  const { ids, consumed } = verifyEntitlementToken(cookies[COOKIE_NAME]);
+  res.json(buildUnlockedPayload(ids, consumed));
+});
+
+app.post('/api/consume-prompt', (req, res) => {
+  const { promptId } = req.body ?? {};
+  if (typeof promptId !== 'string' || !(promptId in PRO_PROMPTS)) {
+    return res.status(400).json({ error: 'Invalid promptId.' });
+  }
+  const cookies = parseCookies(req.headers.cookie);
+  const { ids, consumed } = verifyEntitlementToken(cookies[COOKIE_NAME]);
+  if (!ids.includes(promptId)) {
+    return res.status(403).json({ error: 'Prompt not unlocked.' });
+  }
+  const nextConsumed = [...new Set([...consumed, promptId])];
+  setEntitlementCookie(res, ids, nextConsumed);
+  return res.json(buildUnlockedPayload(ids, nextConsumed));
 });
 
 const handleCreateOrder = async (req, res) => {
@@ -335,7 +365,9 @@ const handleVerifyPayment = async (req, res) => {
   }
 
   const cookies = parseCookies(req.headers.cookie);
-  const existingIds = verifyEntitlementToken(cookies[COOKIE_NAME]);
+  const { ids: existingIds, consumed: existingConsumed } = verifyEntitlementToken(
+    cookies[COOKIE_NAME]
+  );
   const newlyUnlocked =
     orderMeta.itemType === 'full_vault'
       ? ALL_PRO_IDS
@@ -351,12 +383,16 @@ const handleVerifyPayment = async (req, res) => {
   }
 
   const combinedIds = [...new Set([...existingIds, ...newlyUnlocked])];
+  // Re-purchasing allows fresh copy access for the newly purchased items
+  const remainingConsumed = existingConsumed.filter(
+    (id) => !newlyUnlocked.includes(id)
+  );
   pendingOrders.set(serverOrderId, { ...orderMeta, status: 'paid' });
-  setEntitlementCookie(res, combinedIds);
+  setEntitlementCookie(res, combinedIds, remainingConsumed);
 
   return res.json({
     verified: true,
-    ...buildUnlockedPayload(combinedIds),
+    ...buildUnlockedPayload(combinedIds, remainingConsumed),
   });
 };
 

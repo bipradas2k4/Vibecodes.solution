@@ -1,6 +1,7 @@
 import React from 'react';
 import {
   AlertCircle,
+  AlertTriangle,
   Check,
   Copy,
   CreditCard,
@@ -16,11 +17,13 @@ interface PromptModalProps {
   prompt: PromptItem | null;
   isFullVaultMode: boolean;
   isUnlocked: boolean;
+  isConsumed: boolean;
   isCopied: boolean;
   isProcessingPayment: boolean;
   paymentError: string | null;
   onClose: () => void;
   onCopyPrompt: (prompt: PromptItem) => void;
+  onConsumeExport: (prompt: PromptItem) => void;
   onPaySingle: (prompt: PromptItem) => void;
   onPayFullVault: () => void;
 }
@@ -29,17 +32,20 @@ export const PromptModal: React.FC<PromptModalProps> = ({
   prompt,
   isFullVaultMode,
   isUnlocked,
+  isConsumed,
   isCopied,
   isProcessingPayment,
   paymentError,
   onClose,
   onCopyPrompt,
+  onConsumeExport,
   onPaySingle,
   onPayFullVault,
 }) => {
   if (!prompt && !isFullVaultMode) return null;
 
   const handleDownloadRules = (item: PromptItem) => {
+    if (!item.isFree && isConsumed) return;
     const blob = new Blob(
       [`# ${item.title}\n# Category: ${item.category}\n\n${item.fullPrompt}\n`],
       { type: 'text/markdown;charset=utf-8' }
@@ -50,6 +56,9 @@ export const PromptModal: React.FC<PromptModalProps> = ({
     a.download = `${item.id}.cursorrules.md`;
     a.click();
     URL.revokeObjectURL(url);
+    if (!item.isFree) {
+      onConsumeExport(item);
+    }
   };
 
   return (
@@ -186,10 +195,33 @@ export const PromptModal: React.FC<PromptModalProps> = ({
               {prompt.description}
             </p>
 
-            {/* Prompt Body (Full when unlocked, blurred + Razorpay checkout when locked) */}
-            {isUnlocked ? (
+            {/* Prompt Body (Full when unlocked & unconsumed, locked/blurred otherwise) */}
+            {isUnlocked && !isConsumed ? (
               <>
-                <div className="mt-5 rounded-xl bg-[#111111] p-5 border border-[#111111]">
+                {!prompt.isFree && (
+                  <div
+                    role="alert"
+                    className="mt-4 flex items-start gap-2.5 rounded-xl bg-[#D4FA33] border border-[#111111] p-4 text-xs text-[#111111]"
+                  >
+                    <AlertTriangle
+                      className="h-4 w-4 shrink-0 text-[#111111] mt-0.5"
+                      strokeWidth={2}
+                    />
+                    <div>
+                      <p className="font-display text-[11px] font-black uppercase tracking-[0.06em]">
+                        ONE-TIME COPY WARNING — COPY NOW OR IT WILL BE LOST
+                      </p>
+                      <p className="mt-1 leading-relaxed text-[#111111]/85">
+                        You can copy or export this paid prompt{' '}
+                        <strong>only once</strong>. Immediately after copying,
+                        it will lock permanently so it cannot be shared or
+                        re-copied.
+                      </p>
+                    </div>
+                  </div>
+                )}
+
+                <div className="mt-4 rounded-xl bg-[#111111] p-5 border border-[#111111]">
                   <div className="flex items-center justify-between mb-3 pb-2.5 border-b border-white/10">
                     <span className="font-mono text-[11px] uppercase tracking-wider text-[#D4FA33]">
                       SYSTEM PROMPT
@@ -198,7 +230,7 @@ export const PromptModal: React.FC<PromptModalProps> = ({
                       {prompt.id}.md
                     </span>
                   </div>
-                  <pre className="font-mono text-xs leading-relaxed text-[#F8F9FA] whitespace-pre-wrap break-words">
+                  <pre className="font-mono text-xs leading-relaxed text-[#F8F9FA] whitespace-pre-wrap break-words select-none">
                     {prompt.fullPrompt}
                   </pre>
                 </div>
@@ -217,7 +249,11 @@ export const PromptModal: React.FC<PromptModalProps> = ({
                     ) : (
                       <>
                         <Copy className="h-4 w-4" strokeWidth={2} />
-                        <span>COPY FULL PROMPT</span>
+                        <span>
+                          {prompt.isFree
+                            ? 'COPY FULL PROMPT'
+                            : 'COPY ONCE (1 LEFT)'}
+                        </span>
                       </>
                     )}
                   </button>
@@ -227,7 +263,38 @@ export const PromptModal: React.FC<PromptModalProps> = ({
                     className="inline-flex items-center justify-center gap-2 rounded-full border border-[#111111] bg-white px-5 py-3 text-xs font-bold uppercase tracking-[0.1em] text-[#111111] hover:bg-[#D4FA33] transition-colors cursor-pointer"
                   >
                     <Download className="h-4 w-4" strokeWidth={2} />
-                    <span>EXPORT .MD</span>
+                    <span>
+                      {prompt.isFree ? 'EXPORT .MD' : 'EXPORT .MD (1 LEFT)'}
+                    </span>
+                  </button>
+                </div>
+              </>
+            ) : isConsumed && !prompt.isFree ? (
+              <>
+                <div className="relative mt-5 overflow-hidden rounded-xl bg-[#111111] p-5 border border-[#111111] min-h-[170px]">
+                  <pre className="font-mono text-xs leading-relaxed text-[#F8F9FA] whitespace-pre-wrap blur-[6px] select-none pointer-events-none opacity-45">
+                    {`${prompt.previewSnippet}\n\nONE-TIME ACCESS CONSUMED.\nPrompt body cleared after single copy.`}
+                  </pre>
+                  <div className="absolute inset-0 flex flex-col items-center justify-center bg-[#111111]/75 p-4 text-center">
+                    <Lock className="h-6 w-6 text-[#D4FA33]" strokeWidth={2} />
+                    <p className="mt-2 font-display text-sm font-extrabold uppercase text-white">
+                      ONE-TIME COPY USED — PROMPT LOCKED
+                    </p>
+                    <p className="mt-1 text-xs text-white/75 max-w-xs">
+                      This prompt was already copied once and permanently locked
+                      to prevent unauthorized sharing.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="mt-6">
+                  <button
+                    type="button"
+                    disabled
+                    className="w-full inline-flex items-center justify-center gap-2 rounded-full border border-[#E2E5EB] bg-[#F8F9FA] px-6 py-3 text-xs font-extrabold uppercase tracking-[0.1em] text-[#5A6072] cursor-not-allowed"
+                  >
+                    <Lock className="h-4 w-4" strokeWidth={2} />
+                    <span>COPY USED (LOCKED)</span>
                   </button>
                 </div>
               </>
