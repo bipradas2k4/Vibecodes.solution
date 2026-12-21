@@ -36,9 +36,9 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
         {/* Two-Column Comparison */}
         <div className="mt-12 grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
           {/* Starter (Free) */}
-          <div className="flex flex-col justify-between rounded-2xl bg-[#F8F9FA] border border-[#E2E5EB] p-8">
+          <div className="flex flex-col justify-between rounded-2xl bg-[#F8F9FA] border border-[#E2E5EB] p-6 sm:p-8">
             <div>
-              <div className="flex items-center justify-between">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="text-xs font-extrabold uppercase tracking-[0.14em] text-[#5A6072]">
                   STARTER
                 </span>
@@ -47,11 +47,11 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
                 </span>
               </div>
 
-              <div className="mt-6 flex items-baseline gap-2">
-                <span className="font-display text-5xl font-black text-[#111111]">
+              <div className="mt-6 flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
+                <span className="font-display text-4xl sm:text-5xl font-black text-[#111111]">
                   ₹0
                 </span>
-                <span className="text-xs font-semibold uppercase tracking-wider text-[#5A6072]">
+                <span className="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-[#5A6072]">
                   / NO ACCOUNT NEEDED
                 </span>
               </div>
@@ -88,23 +88,23 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
           </div>
 
           {/* Full Vault (One-Time Payment) */}
-          <div className="flex flex-col justify-between rounded-2xl bg-[#D4FA33] border-[1.5px] border-[#111111] p-8">
+          <div className="flex flex-col justify-between rounded-2xl bg-[#D4FA33] border-[1.5px] border-[#111111] p-6 sm:p-8">
             <div>
-              <div className="flex items-center justify-between">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="text-xs font-extrabold uppercase tracking-[0.14em] text-[#111111]">
                   FULL VAULT
                 </span>
                 <span className="inline-flex items-center gap-1 rounded-full bg-[#111111] px-3.5 py-1 text-[10px] font-extrabold uppercase tracking-[0.12em] text-[#D4FA33]">
-                  <ShieldCheck className="h-3 w-3" strokeWidth={2} />
+                  <ShieldCheck className="h-3 w-3 shrink-0" strokeWidth={2} />
                   LIFETIME ACCESS
                 </span>
               </div>
 
-              <div className="mt-6 flex items-baseline gap-2">
-                <span className="font-display text-5xl font-black text-[#111111]">
+              <div className="mt-6 flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
+                <span className="font-display text-4xl sm:text-5xl font-black text-[#111111]">
                   ₹999
                 </span>
-                <span className="text-xs font-bold uppercase tracking-wider text-[#111111]/80">
+                <span className="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-[#111111]/80">
                   / LIFETIME (PRESENT + FUTURE)
                 </span>
               </div>
