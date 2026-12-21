@@ -54,7 +54,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               strokeLinejoin="miter"
             />
           </svg>
-          <span className="font-display text-xs sm:text-sm font-extrabold uppercase tracking-[0.06em] text-white">
+          <span className="font-display text-[11px] sm:text-sm font-extrabold uppercase tracking-[0.05em] sm:tracking-[0.06em] text-white">
             VIBECODES.SOLUTION
           </span>
         </a>

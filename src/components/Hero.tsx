@@ -33,9 +33,9 @@ export const Hero: React.FC = () => {
           </div>
 
           {/* Overlapping Cutout Portrait anchored flush to bottom edge */}
-          <div className="relative z-20 mx-auto lg:mx-0 lg:absolute lg:bottom-0 lg:left-[56%] lg:-translate-x-1/2 flex items-end justify-center">
-            {/* Floating Pill Badge (Top Right of Subject) */}
-            <div className="absolute right-0 sm:-right-6 lg:-right-10 top-6 sm:top-10 z-30 -rotate-3 rounded-full bg-[#D4FA33] border border-[#111111] px-4 py-2 sm:px-5 sm:py-2.5">
+          <div className="relative z-20 mx-auto pt-8 sm:pt-0 lg:mx-0 lg:absolute lg:bottom-0 lg:left-[56%] lg:-translate-x-1/2 flex items-end justify-center">
+            {/* Floating Pill Badge (Top Right of Subject, clear of face on mobile) */}
+            <div className="absolute -right-8 top-0 sm:-right-6 sm:top-10 lg:-right-10 z-30 -rotate-3 rounded-full bg-[#D4FA33] border border-[#111111] px-3.5 py-1.5 sm:px-5 sm:py-2.5">
               <span className="font-display text-[10px] sm:text-xs font-black uppercase tracking-[0.08em] text-[#111111] whitespace-nowrap">
                 SECURITY FIRST
               </span>
