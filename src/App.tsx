@@ -14,6 +14,7 @@ import { ValueProposition } from './components/ValueProposition';
 import { BeforeAfterShowcase } from './components/BeforeAfterShowcase';
 import { PricingSection } from './components/PricingSection';
 import { ViralReelsComingSoon } from './components/ViralReelsComingSoon';
+import { AiKnowledgeGuide } from './components/AiKnowledgeGuide';
 import { FaqSection } from './components/FaqSection';
 import { Footer } from './components/Footer';
 import { Reveal } from './components/Reveal';
@@ -284,6 +285,9 @@ export function App() {
             </Reveal>
             <Reveal>
               <ViralReelsComingSoon onOpenFullVault={handleOpenFullVault} />
+            </Reveal>
+            <Reveal>
+              <AiKnowledgeGuide />
             </Reveal>
             <Reveal>
               <PricingSection

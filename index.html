@@ -227,7 +227,132 @@
     </script>
   </head>
   <body class="bg-[#F8F9FA] text-[#111111] antialiased selection:bg-[#D4FA33] selection:text-[#111111]">
-    <div id="root"></div>
+    <div id="root">
+      <header>
+        <nav aria-label="Main Navigation">
+          <a href="/">BEPRO.AI</a>
+          <a href="/#free-prompts">Free Prompts</a>
+          <a href="/#security-vault">Security Vault</a>
+          <a href="/#what-gets-fixed">How It Works</a>
+          <a href="/#pricing">Pricing</a>
+          <a href="/#faq">FAQ</a>
+        </nav>
+      </header>
+      <main>
+        <section>
+          <h1>SHIP SAFE VIBE CODES</h1>
+          <p>
+            Bepro.ai is a curated marketplace of battle-tested system prompts that stop AI coders
+            (Cursor, Antigravity, Windsurf, Claude Code, GitHub Copilot, and Bolt) from leaking
+            API keys, shipping broken auth, and writing vulnerable code.
+          </p>
+        </section>
+        <section id="ai-security-guide">
+          <h2>Why AI Coders Ship Bugs — Engineering Field Guide</h2>
+          <article>
+            <h3>How to Stop Cursor &amp; Antigravity from Leaking API Keys</h3>
+            <p>
+              Enforce a strict server-only module boundary, ban NEXT_PUBLIC_ or VITE_ prefixes on
+              private credentials, and validate environment variables at boot with Zod.
+            </p>
+          </article>
+          <article>
+            <h3>Why AI-Generated Payment Webhooks Fail Security Audits</h3>
+            <p>
+              Read raw unparsed request bytes before JSON parsing, verify HMAC-SHA256 signatures
+              with timing-safe comparison, and enforce idempotency keys per event ID.
+            </p>
+          </article>
+          <article>
+            <h3>Fixing SQL Injection &amp; N+1 Loops in Vibe-Coded Backends</h3>
+            <p>
+              Use parameterized queries with Zod .strict() input parsing and batch relational
+              lookups into single IN(...) queries.
+            </p>
+          </article>
+        </section>
+        <section id="vault">
+          <h2>Prompt Solutions Just For You</h2>
+          <article>
+            <h3>Environment Variable &amp; Gitignore Hardener (Free)</h3>
+            <p>
+              Generates strict Zod-validated env schemas, safe .env.example templates, and
+              bulletproof .gitignore rules so secrets never hit Git history.
+            </p>
+          </article>
+          <article>
+            <h3>Input Validation &amp; SQLi Blocker (Free)</h3>
+            <p>
+              Eliminates raw string-interpolated SQL and unvalidated request payloads by enforcing
+              parameterized queries and strict schema parsing.
+            </p>
+          </article>
+          <article>
+            <h3>API Key Leak Prevention Guard (Pro — ₹29)</h3>
+            <p>
+              Forces AI coding agents to isolate secrets into server-only modules, block
+              NEXT_PUBLIC_/VITE_ exposure, and scan diffs before commit.
+            </p>
+          </article>
+          <article>
+            <h3>Zero-Trust JWT &amp; Session Rotation (Pro — ₹29)</h3>
+            <p>
+              Replaces localStorage tokens with HttpOnly SameSite cookies, refresh token rotation,
+              and reuse detection.
+            </p>
+          </article>
+          <article>
+            <h3>Production Rate-Limiting &amp; DDoS Shield (Pro — ₹29)</h3>
+            <p>
+              Adds sliding-window rate limits, per-IP and per-user quotas, payload size caps, and
+              brute-force lockouts on auth and AI endpoints.
+            </p>
+          </article>
+          <article>
+            <h3>Stripe &amp; Razorpay Webhook Verifier (Pro — ₹29)</h3>
+            <p>
+              Enforces raw-body HMAC signature verification, idempotent event processing, and
+              replay-attack prevention.
+            </p>
+          </article>
+          <article>
+            <h3>Supabase RLS Policy Auditor (Pro — ₹29)</h3>
+            <p>
+              Audits Postgres tables for missing Row-Level Security, overly broad USING(true)
+              policies, and exposed service_role keys.
+            </p>
+          </article>
+          <article>
+            <h3>Dependency Confusion &amp; Supply Chain Check (Pro — ₹29)</h3>
+            <p>
+              Catches hallucinated npm/PyPI packages, typosquatting, unpinned lockfiles, and risky
+              postinstall scripts before they run.
+            </p>
+          </article>
+          <article>
+            <h3>Full-Stack Memory Leak &amp; N+1 Refactor (Pro — ₹29)</h3>
+            <p>
+              Refactors tangled AI-generated code into clean modules, fixes N+1 database loops,
+              and cleans up unclosed listeners and timers.
+            </p>
+          </article>
+        </section>
+        <section id="pricing">
+          <h2>One-Time Vault Access</h2>
+          <p>Starter Free (₹0) — 2 core security prompts unlocked.</p>
+          <p>Single Pro Prompt (₹29) or Lifetime Vault (₹999) — All present and future prompts.</p>
+        </section>
+      </main>
+      <footer>
+        <a href="/about">About Us</a>
+        <a href="/contact">Contact Us</a>
+        <a href="/privacy-policy">Privacy Policy</a>
+        <a href="/terms">Terms &amp; Conditions</a>
+        <a href="/refund-policy">Refund Policy</a>
+        <a href="/shipping-delivery">Digital Delivery</a>
+        <p>Support: bepro318@gmail.com | +91 7001008912 | West Bengal, India</p>
+      </footer>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
