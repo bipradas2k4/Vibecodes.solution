@@ -299,6 +299,10 @@ app.post('/api/razorpay/verify-payment', async (req, res) => {
   });
 });
 
-app.listen(PORT, () => {
-  console.log(`Vibecodes Razorpay API running on http://localhost:${PORT}`);
-});
+if (!process.env.VERCEL) {
+  app.listen(PORT, () => {
+    console.log(`Vibecodes Razorpay API running on http://localhost:${PORT}`);
+  });
+}
+
+export default app;
