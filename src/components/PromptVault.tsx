@@ -47,12 +47,21 @@ export const PromptVault: React.FC<PromptVaultProps> = ({
   });
 
   return (
-    <section id="vault" className="w-full bg-[#F8F9FA] py-16 sm:py-24">
+    <section
+      id="vault"
+      aria-labelledby="vault-heading"
+      className="relative w-full bg-[#F8F9FA] py-16 sm:py-24"
+    >
+      <span id="security-vault" className="sr-only" aria-hidden="true" />
+      <span id="free-prompts" className="sr-only" aria-hidden="true" />
       <div className="mx-auto max-w-[1360px] px-5 lg:px-10">
         {/* Header Row */}
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 pb-10 border-b border-[#E2E5EB]">
           <div>
-            <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-black uppercase leading-[1.02] tracking-[-0.03em] text-[#111111]">
+            <h2
+              id="vault-heading"
+              className="font-display text-3xl sm:text-4xl lg:text-5xl font-black uppercase leading-[1.02] tracking-[-0.03em] text-[#111111]"
+            >
               <span className="inline-flex flex-wrap items-center gap-3">
                 <span>PROMPT</span>
                 <span className="inline-block rounded-full bg-[#2132D9] px-5 py-1.5 text-white text-2xl sm:text-3xl lg:text-4xl">
@@ -88,6 +97,8 @@ export const PromptVault: React.FC<PromptVaultProps> = ({
               <button
                 key={tab}
                 type="button"
+                aria-pressed={isActive}
+                aria-label={`Filter prompts by ${tab}`}
                 onClick={() => onFilterChange(tab)}
                 className={`rounded-full px-4 py-2 text-[11px] font-bold uppercase tracking-[0.12em] transition-colors cursor-pointer border ${
                   isActive
@@ -215,6 +226,7 @@ export const PromptVault: React.FC<PromptVaultProps> = ({
                         <button
                           type="button"
                           onClick={() => onCopyPrompt(prompt)}
+                          aria-label={`Copy ${prompt.title} prompt to clipboard`}
                           className={`flex-1 inline-flex items-center justify-center gap-2 rounded-full px-4 py-2.5 text-[11px] font-extrabold uppercase tracking-[0.1em] transition-colors cursor-pointer ${
                             isLime
                               ? 'bg-[#111111] text-white hover:bg-[#2132D9]'
@@ -251,6 +263,7 @@ export const PromptVault: React.FC<PromptVaultProps> = ({
                       <button
                         type="button"
                         onClick={() => onOpenModal(prompt)}
+                        aria-label={`Unlock ${prompt.title} for ₹${prompt.price}`}
                         className="w-full inline-flex items-center justify-center gap-2 rounded-full border border-[#111111] bg-white px-4 py-2.5 text-[11px] font-extrabold uppercase tracking-[0.1em] text-[#111111] transition-colors hover:bg-[#111111] hover:text-white cursor-pointer"
                       >
                         <Lock className="h-3.5 w-3.5" strokeWidth={2} />

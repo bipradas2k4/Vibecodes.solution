@@ -61,7 +61,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
         {/* Center Links */}
         <nav
-          aria-label="Primary navigation"
+          aria-label="Main Navigation"
           className="hidden lg:flex items-center gap-7"
         >
           {navLinks.map((link) => (
@@ -83,6 +83,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           <button
             type="button"
             onClick={onOpenFullVault}
+            aria-label="Get full access to all Vibecodes security prompts"
             className="hidden sm:inline-flex items-center justify-center rounded-full border border-white px-5 py-2 text-[11px] font-bold uppercase tracking-[0.12em] text-white transition-colors hover:bg-[#D4FA33] hover:border-[#D4FA33] hover:text-[#111111] cursor-pointer"
           >
             GET FULL ACCESS

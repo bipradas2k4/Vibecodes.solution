@@ -16,6 +16,7 @@ import { PricingSection } from './components/PricingSection';
 import { ViralReelsComingSoon } from './components/ViralReelsComingSoon';
 import { FaqSection } from './components/FaqSection';
 import { Footer } from './components/Footer';
+import { Reveal } from './components/Reveal';
 
 export function App() {
   const [activeFilter, setActiveFilter] = useState<FilterTab>('ALL');
@@ -177,34 +178,46 @@ export function App() {
       <main>
         <Hero />
         <MarqueeTicker />
-        <PromptVault
-          prompts={prompts}
-          activeFilter={activeFilter}
-          onFilterChange={setActiveFilter}
-          unlockedIds={unlockedIds}
-          copiedId={copiedId}
-          onCopyPrompt={handleCopyPrompt}
-          onOpenModal={(prompt) => {
-            setPaymentError(null);
-            setIsFullVaultModal(false);
-            setModalPromptId(prompt.id);
-          }}
-          onOpenFullVault={handleOpenFullVault}
-        />
-        <ValueProposition />
-        <BeforeAfterShowcase />
-        <ViralReelsComingSoon onOpenFullVault={handleOpenFullVault} />
-        <PricingSection
-          onSelectStarter={() => {
-            setActiveFilter('FREE (2)');
-            document
-              .getElementById('vault')
-              ?.scrollIntoView({ behavior: 'smooth' });
-          }}
-          onOpenFullVault={handleOpenFullVault}
-          isFullVaultUnlocked={isFullVaultUnlocked}
-        />
-        <FaqSection />
+        <Reveal>
+          <PromptVault
+            prompts={prompts}
+            activeFilter={activeFilter}
+            onFilterChange={setActiveFilter}
+            unlockedIds={unlockedIds}
+            copiedId={copiedId}
+            onCopyPrompt={handleCopyPrompt}
+            onOpenModal={(prompt) => {
+              setPaymentError(null);
+              setIsFullVaultModal(false);
+              setModalPromptId(prompt.id);
+            }}
+            onOpenFullVault={handleOpenFullVault}
+          />
+        </Reveal>
+        <Reveal>
+          <ValueProposition />
+        </Reveal>
+        <Reveal>
+          <BeforeAfterShowcase />
+        </Reveal>
+        <Reveal>
+          <ViralReelsComingSoon onOpenFullVault={handleOpenFullVault} />
+        </Reveal>
+        <Reveal>
+          <PricingSection
+            onSelectStarter={() => {
+              setActiveFilter('FREE (2)');
+              document
+                .getElementById('vault')
+                ?.scrollIntoView({ behavior: 'smooth' });
+            }}
+            onOpenFullVault={handleOpenFullVault}
+            isFullVaultUnlocked={isFullVaultUnlocked}
+          />
+        </Reveal>
+        <Reveal>
+          <FaqSection />
+        </Reveal>
       </main>
 
       <Footer />

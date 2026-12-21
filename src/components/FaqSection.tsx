@@ -8,20 +8,24 @@ interface FaqItem {
 
 const FAQ_ITEMS: FaqItem[] = [
   {
-    q: 'HOW DO I USE THESE PROMPTS IN CURSOR, ANTIGRAVITY, OR WINDSURF?',
-    a: 'Copy any unlocked prompt or export it as a .md file, then paste it into your .cursorrules, .antigravityrules, or system prompt instructions. The rules automatically constrain the AI model whenever it generates backend routes, auth flows, or database queries.',
+    q: 'HOW DO I STOP CURSOR OR ANTIGRAVITY FROM LEAKING API KEYS?',
+    a: 'Drop our Environment Variable & Gitignore Hardener and API Key Leak Prevention Guard prompts into your .cursorrules, .antigravityrules, or system instructions. They force the AI agent to keep secrets in server-only modules, ban NEXT_PUBLIC_ or VITE_ prefixes on private keys, and validate env schemas at boot.',
   },
   {
-    q: 'WHY NOT JUST ASK THE AI TO "MAKE IT SECURE"?',
-    a: 'Generic instructions like "make it secure" still allow AI coders to leak VITE_/NEXT_PUBLIC_ env vars, skip raw-body webhook checks, or write N+1 loops. Each Vibecodes prompt enforces explicit, deterministic engineering invariants and verification checklists.',
+    q: 'WHAT IS VIBECODES.SOLUTION?',
+    a: 'Vibecodes.solution is a curated marketplace of battle-tested engineering system prompts designed to stop AI coding tools from shipping broken authentication, SQL injection bugs, exposed secrets, rate-limiting gaps, and messy refactors.',
   },
   {
-    q: 'IS THIS A SUBSCRIPTION OR A ONE-TIME PAYMENT?',
-    a: 'One-time payment. Unlock any individual Pro prompt for ₹29, or pay ₹999 once for the Lifetime Vault to unlock every present and future prompt (including the upcoming Viral AI Reels packs).',
+    q: 'ARE THE FREE SECURITY PROMPTS FREE TO USE IN COMMERCIAL PROJECTS?',
+    a: 'Yes. Both free security prompts (Environment Variable & Gitignore Hardener and Input Validation & SQLi Blocker) are completely free to copy and use in personal and commercial projects with no account required.',
   },
   {
-    q: 'HOW ARE PRO PROMPTS UNLOCKED AFTER PAYMENT?',
-    a: 'Checkout is powered by Razorpay. Once your payment succeeds, our server verifies the cryptographic HMAC-SHA256 Razorpay signature and immediately unlocks the Pro prompts with an HttpOnly entitlement session.',
+    q: 'WHICH AI CODING TOOLS DO THESE PROMPTS SUPPORT?',
+    a: 'All prompts are framework-agnostic Markdown rulesets tested across Cursor, Antigravity, Windsurf, Claude Code, GitHub Copilot, and Bolt.',
+  },
+  {
+    q: 'HOW DOES THE ONE-TIME FULL VAULT UNLOCK WORK?',
+    a: 'You can unlock any single Pro prompt for ₹29 or pay ₹999 once for the Lifetime Vault via Razorpay. Once our server verifies the cryptographic Razorpay HMAC-SHA256 signature, all Pro prompts (plus future drops like the Viral AI Reels packs) unlock immediately with .md export support.',
   },
 ];
 
@@ -31,6 +35,7 @@ export const FaqSection: React.FC = () => {
   return (
     <section
       id="faq"
+      aria-labelledby="faq-heading"
       className="w-full bg-[#F8F9FA] border-t border-[#E2E5EB] py-16 sm:py-24"
     >
       <div className="mx-auto max-w-[920px] px-5 lg:px-10">
@@ -38,7 +43,10 @@ export const FaqSection: React.FC = () => {
           <span className="inline-block rounded-full bg-white border border-[#E2E5EB] px-4 py-1 text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#111111]">
             QUESTIONS
           </span>
-          <h2 className="mt-4 font-display text-3xl sm:text-4xl font-black uppercase tracking-[-0.03em] text-[#111111]">
+          <h2
+            id="faq-heading"
+            className="mt-4 font-display text-3xl sm:text-4xl font-black uppercase tracking-[-0.03em] text-[#111111]"
+          >
             FREQUENTLY ASKED
           </h2>
         </div>
@@ -52,12 +60,16 @@ export const FaqSection: React.FC = () => {
                   type="button"
                   onClick={() => setOpenIndex(isOpen ? null : idx)}
                   aria-expanded={isOpen}
+                  aria-label={`Toggle FAQ: ${item.q}`}
                   className="flex w-full items-center justify-between gap-4 text-left cursor-pointer"
                 >
                   <span className="font-display text-xs sm:text-sm font-extrabold uppercase tracking-[0.02em] text-[#111111]">
                     {item.q}
                   </span>
-                  <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#E2E5EB] text-[#111111]">
+                  <span
+                    className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#E2E5EB] text-[#111111]"
+                    aria-hidden="true"
+                  >
                     {isOpen ? (
                       <Minus className="h-3.5 w-3.5" strokeWidth={2} />
                     ) : (

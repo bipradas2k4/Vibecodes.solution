@@ -1,0 +1,96 @@
+# Vibecodes.solution
+
+> Curated marketplace of battle-tested engineering system prompts that stop AI coding assistants from leaking API keys, shipping broken auth, and writing vulnerable code.
+
+Canonical URL: https://vibecodes.solution/
+
+## Supported AI Coding Tools
+- Cursor
+- Antigravity
+- Windsurf
+- Claude Code
+- GitHub Copilot
+- Bolt
+
+## Pricing
+- **Starter (Free)**: ₹0 — Includes 2 core security system prompts with instant copy and commercial use rights.
+- **Single Pro Prompt**: ₹29 one-time — Unlocks any individual Pro prompt via verified Razorpay checkout.
+- **Lifetime Vault**: ₹999 one-time — Unlocks all 7 current Pro prompts plus all future drops (including upcoming Viral AI Reels prompt packs) and `.cursorrules` / `.antigravityrules` Markdown exports.
+
+---
+
+## Free Prompts (Complete Copyable Text)
+
+### 1. Environment Variable & Gitignore Hardener
+**Category:** SECURITY
+**Problem Solved:** Prevents AI coding tools from scattering unvalidated `process.env` lookups, inventing fallback secrets, or committing `.env` and `*.key` files to Git.
+
+```markdown
+ROLE: DevSecOps & Build Hardening Specialist.
+
+THREAT MODEL:
+AI coding tools routinely scatter unvalidated `process.env.X` lookups across files, invent fallback secrets, or forget `.env.local` / `*.key` entries in `.gitignore`, leading to silent runtime failures or accidental credential commits.
+
+MANDATORY IMPLEMENTATION RULES:
+1. BULLETPROOF .GITIGNORE HYGIENE:
+   - Audit `.gitignore` and guarantee explicit ignore rules for `.env`, `.env.*`, `!.env.example`, `*.pem`, `*.key`, `*.p12`, and cloud service-account JSON credentials.
+   - Check `git status` / tracked files; if any `.env` file is already tracked, output exact `git rm --cached` remediation commands.
+2. CENTRALIZED FAIL-FAST ENV VALIDATOR:
+   - Create a single `src/lib/env.ts` (or `server/env.mjs`) module using Zod (or strict runtime assertions) that validates all required environment variables at startup.
+   - Enforce minimum entropy/length constraints on signing secrets (`min(32)`) and URL format validation on database/webhook endpoints.
+   - Replace every scattered `process.env.X` call across the server codebase with typed imports from this module.
+3. SAFE .ENV.EXAMPLE GENERATION:
+   - Generate or update `.env.example` with every required key name, unit/format comment, and non-secret placeholder values only.
+
+FORBIDDEN ANTI-PATTERNS:
+- Never use `process.env.SECRET || 'fallback'`.
+- Never log full `env` objects on startup or inside error responses.
+
+VERIFICATION CHECKLIST:
+- Booting the app without a required env var fails immediately with a clear, non-leaky error.
+- `.env.example` contains zero real keys, tokens, or internal IP/hostnames.
+```
+
+### 2. Input Validation & SQLi Blocker
+**Category:** AUTH & API
+**Problem Solved:** Eliminates raw string-interpolated SQL, mass-assignment vulnerabilities, and unvalidated request payloads by enforcing parameterized queries and strict Zod `.strict()` schema parsing.
+
+```markdown
+ROLE: Senior Backend Security Architect.
+
+THREAT MODEL:
+AI assistants frequently interpolate user input directly into SQL/NoSQL templates, accept raw `req.body` objects into ORM `.create()`/`.update()` calls (mass assignment), and allow unbounded pagination or arbitrary `ORDER BY` column injection.
+
+MANDATORY IMPLEMENTATION RULES:
+1. ZERO STRING-INTERPOLATED QUERIES:
+   - NEVER concatenate or template-interpolate user input into SQL, GraphQL, shell commands, or regexes.
+   - Use parameterized placeholders (`$1, $2` / `?`) or typed ORM query builders exclusively.
+2. STRICT SCHEMA PARSING & MASS-ASSIGNMENT PROTECTION:
+   - Validate 100% of incoming `req.body`, `req.query`, `req.params`, and Server Action inputs with Zod `.strict()` schemas to reject unknown fields like `role: "admin"` or `isPro: true`.
+3. WHITELISTED SORTING & BOUNDED PAGINATION:
+   - Map sort/filter query parameters through an explicit server-side `Record<string, Column>` allowlist—never pass user strings to `ORDER BY`.
+   - Clamp page size limits (`Math.min(Math.max(limit, 1), 100)`).
+4. SAFE ERROR RESPONSES:
+   - Catch database/validation errors cleanly: return `400` with field-level validation messages for bad input, and generic `500` responses without SQL query text or stack traces.
+
+VERIFICATION CHECKLIST:
+- Every route handler parses input with `.strict()` before touching the DB.
+- Attempting `id = "1' OR '1'='1"` or extra body fields (`role: "admin"`) fails validation cleanly.
+```
+
+---
+
+## Pro Vault Prompts (₹29 each or ₹999 Lifetime Vault)
+
+1. **API Key Leak Prevention Guard** (`SECURITY`) — Forces AI coding agents to isolate secrets into server-only modules, block `NEXT_PUBLIC_`/`VITE_` exposure, and scan diffs before commit.
+2. **Zero-Trust JWT & Session Rotation** (`AUTH & API`) — Replaces naive `localStorage` tokens and long-lived JWTs with `HttpOnly` `SameSite` cookies, refresh token rotation, and reuse detection.
+3. **Production Rate-Limiting & DDoS Shield** (`SECURITY`) — Adds sliding-window rate limits, per-IP and per-user quotas, payload size caps, and brute-force lockouts on auth and AI endpoints.
+4. **Stripe & Razorpay Webhook Verifier** (`AUTH & API`) — Enforces raw-body HMAC signature verification, idempotent event processing, and replay-attack prevention.
+5. **Supabase RLS Policy Auditor** (`SECURITY`) — Audits Postgres tables for missing Row-Level Security, overly broad `USING(true)` policies, and exposed `service_role` keys.
+6. **Dependency Confusion & Supply Chain Check** (`SECURITY`) — Catches hallucinated npm/PyPI packages, typosquatting, unpinned lockfiles, and risky `postinstall` scripts before they run.
+7. **Full-Stack Memory Leak & N+1 Refactor** (`REFACTORING`) — Refactors tangled AI-generated code into clean modules, fixes N+1 database loops, and cleans up unclosed listeners and timers.
+
+## Upcoming: Viral AI Reels Prompts (Included in ₹999 Lifetime Vault)
+- **3-Second Scroll-Stopper Hook Architect** (`SCRIPTING & RETENTION`)
+- **Cinematic AI Reel Storyboard & Camera Prompt** (`KLING / RUNWAY / SORA`)
+- **Kinetic Caption & SFX Pacing Blueprint** (`EDITING & VIRALITY`)
