@@ -20,8 +20,9 @@ const ENTITLEMENT_SECRET =
 
 const COOKIE_NAME = 'vc_entitlement';
 
-// In-memory order registry mapping Razorpay orderId -> purchased item metadata
+// Server-side order registry & idempotent webhook event tracking
 const pendingOrders = new Map();
+const processedWebhookEvents = new Set();
 
 function getRazorpayClient() {
   if (!RAZORPAY_KEY_ID || !RAZORPAY_KEY_SECRET) {
@@ -43,6 +44,14 @@ function parseCookies(cookieHeader = '') {
     cookies[key] = val;
   }
   return cookies;
+}
+
+function timingSafeHexEqual(a, b) {
+  if (typeof a !== 'string' || typeof b !== 'string') return false;
+  const bufA = Buffer.from(a, 'utf8');
+  const bufB = Buffer.from(b, 'utf8');
+  if (bufA.length === 0 || bufA.length !== bufB.length) return false;
+  return crypto.timingSafeEqual(bufA, bufB);
 }
 
 function signEntitlementToken(unlockedIds) {
@@ -68,10 +77,7 @@ function verifyEntitlementToken(token) {
     .update(payload)
     .digest('base64url');
 
-  const sigBuf = Buffer.from(sig);
-  const expBuf = Buffer.from(expectedSig);
-  if (sigBuf.length !== expBuf.length) return [];
-  if (!crypto.timingSafeEqual(sigBuf, expBuf)) return [];
+  if (!timingSafeHexEqual(sig, expectedSig)) return [];
 
   try {
     const parsed = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8'));
@@ -98,36 +104,86 @@ function setEntitlementCookie(res, unlockedIds) {
     sameSite: 'lax',
     secure: process.env.NODE_ENV === 'production',
     path: '/',
-    maxAge: 1000 * 60 * 60 * 24 * 365, // 1 year
+    maxAge: 1000 * 60 * 60 * 24 * 365,
   });
 }
 
-// Raw-body Razorpay webhook route (must be registered before express.json)
+// Raw-body Razorpay webhook route (MUST be registered before express.json)
+const handleWebhook = (req, res) => {
+  if (!RAZORPAY_WEBHOOK_SECRET) {
+    return res.status(503).json({ error: 'Webhook secret not configured.' });
+  }
+
+  const sig = req.headers['x-razorpay-signature'];
+  if (typeof sig !== 'string' || !sig || !Buffer.isBuffer(req.body)) {
+    return res.status(400).json({ error: 'Missing webhook signature or body.' });
+  }
+
+  const expected = crypto
+    .createHmac('sha256', RAZORPAY_WEBHOOK_SECRET)
+    .update(req.body)
+    .digest('hex');
+
+  if (!timingSafeHexEqual(sig, expected)) {
+    return res.status(400).json({ error: 'Invalid webhook signature.' });
+  }
+
+  let event;
+  try {
+    event = JSON.parse(req.body.toString('utf8'));
+  } catch {
+    return res.status(400).json({ error: 'Malformed webhook payload.' });
+  }
+
+  const eventName = event?.event;
+  const paymentEntity = event?.payload?.payment?.entity;
+  const orderEntity = event?.payload?.order?.entity;
+  const eventId =
+    (typeof req.headers['x-razorpay-event-id'] === 'string' &&
+      req.headers['x-razorpay-event-id']) ||
+    paymentEntity?.id ||
+    orderEntity?.id;
+
+  // Idempotency & replay protection
+  if (eventId && processedWebhookEvents.has(eventId)) {
+    return res.status(200).json({ received: true, duplicate: true });
+  }
+
+  if (eventName === 'payment.captured' || eventName === 'order.paid') {
+    const orderId = paymentEntity?.order_id || orderEntity?.id;
+    const paidAmount = Number(paymentEntity?.amount ?? orderEntity?.amount_paid ?? 0);
+    const existingOrder = orderId ? pendingOrders.get(orderId) : null;
+
+    if (existingOrder) {
+      if (paidAmount !== existingOrder.amount) {
+        return res.status(400).json({ error: 'Order amount mismatch.' });
+      }
+      existingOrder.status = 'paid';
+      pendingOrders.set(orderId, existingOrder);
+    } else if (
+      paidAmount !== FULL_VAULT_AMOUNT &&
+      paidAmount !== SINGLE_PROMPT_AMOUNT
+    ) {
+      return res.status(400).json({ error: 'Unexpected payment amount.' });
+    }
+  }
+
+  if (eventId) {
+    processedWebhookEvents.add(eventId);
+  }
+
+  return res.status(200).json({ received: true });
+};
+
+app.post(
+  '/api/razorpay-webhook',
+  express.raw({ type: 'application/json' }),
+  handleWebhook
+);
 app.post(
   '/api/razorpay/webhook',
   express.raw({ type: 'application/json' }),
-  (req, res) => {
-    if (!RAZORPAY_WEBHOOK_SECRET) {
-      return res.status(503).json({ error: 'Webhook secret not configured' });
-    }
-    const sig = req.headers['x-razorpay-signature'];
-    if (typeof sig !== 'string' || !sig) {
-      return res.status(400).json({ error: 'Missing signature header' });
-    }
-
-    const expected = crypto
-      .createHmac('sha256', RAZORPAY_WEBHOOK_SECRET)
-      .update(req.body)
-      .digest('hex');
-
-    const sigBuf = Buffer.from(sig, 'utf8');
-    const expBuf = Buffer.from(expected, 'utf8');
-    if (sigBuf.length !== expBuf.length || !crypto.timingSafeEqual(sigBuf, expBuf)) {
-      return res.status(400).json({ error: 'Invalid webhook signature' });
-    }
-
-    return res.status(200).json({ received: true });
-  }
+  handleWebhook
 );
 
 app.use(express.json({ limit: '64kb' }));
@@ -146,32 +202,34 @@ app.get('/api/entitlement', (req, res) => {
   res.json(buildUnlockedPayload(existingIds));
 });
 
-app.post('/api/razorpay/create-order', async (req, res) => {
+const handleCreateOrder = async (req, res) => {
   const razorpay = getRazorpayClient();
   if (!razorpay) {
     return res.status(503).json({
-      error:
-        'Razorpay is not configured on the server. Add RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET to your .env file.',
+      error: 'Razorpay is not configured on the server.',
     });
   }
 
-  const { itemType, promptId } = req.body ?? {};
-  if (itemType !== 'full_vault' && itemType !== 'single') {
-    return res.status(400).json({ error: 'Invalid itemType' });
+  const { itemType, planId, promptId } = req.body ?? {};
+  const resolvedType = itemType || (planId === 'full_vault' ? 'full_vault' : 'single');
+
+  if (resolvedType !== 'full_vault' && resolvedType !== 'single') {
+    return res.status(400).json({ error: 'Invalid itemType.' });
   }
 
-  if (itemType === 'single') {
+  if (resolvedType === 'single') {
     if (typeof promptId !== 'string' || !(promptId in PRO_PROMPTS)) {
-      return res.status(400).json({ error: 'Invalid promptId' });
+      return res.status(400).json({ error: 'Invalid promptId.' });
     }
   }
 
   const amount =
-    itemType === 'full_vault' ? FULL_VAULT_AMOUNT : SINGLE_PROMPT_AMOUNT;
+    resolvedType === 'full_vault' ? FULL_VAULT_AMOUNT : SINGLE_PROMPT_AMOUNT;
   if (!Number.isInteger(amount) || amount < 100) {
     return res.status(400).json({ error: 'Order amount must be at least 100 paise.' });
   }
-  const receipt = `vc_${Date.now()}_${crypto.randomBytes(4).toString('hex')}`;
+
+  const receipt = `bp_${Date.now()}_${crypto.randomBytes(4).toString('hex')}`;
 
   try {
     const order = await razorpay.orders.create({
@@ -179,39 +237,41 @@ app.post('/api/razorpay/create-order', async (req, res) => {
       currency: RAZORPAY_CURRENCY,
       receipt,
       notes: {
-        itemType,
-        promptId: itemType === 'single' ? promptId : 'ALL_PRO',
+        itemType: resolvedType,
+        promptId: resolvedType === 'single' ? promptId : 'ALL_PRO',
       },
     });
 
     pendingOrders.set(order.id, {
-      itemType,
-      promptId: itemType === 'single' ? promptId : null,
+      orderId: order.id,
+      itemType: resolvedType,
+      promptId: resolvedType === 'single' ? promptId : null,
       amount: order.amount,
       currency: order.currency,
+      status: 'created',
       createdAt: Date.now(),
     });
 
+    // Return only orderId, amount, and currency (never secrets)
     return res.json({
       orderId: order.id,
       amount: order.amount,
       currency: order.currency,
-      keyId: RAZORPAY_KEY_ID,
-      itemType,
-      promptId: itemType === 'single' ? promptId : null,
     });
   } catch (err) {
-    console.error('Razorpay order creation failed:', err);
     const status = err?.statusCode === 401 ? 401 : 500;
     return res.status(status).json({
       error:
         err?.error?.description ||
-        'Failed to create Razorpay order. Check your Razorpay API keys.',
+        'Failed to create Razorpay order.',
     });
   }
-});
+};
 
-app.post('/api/razorpay/verify-payment', async (req, res) => {
+app.post('/api/create-order', handleCreateOrder);
+app.post('/api/razorpay/create-order', handleCreateOrder);
+
+const handleVerifyPayment = async (req, res) => {
   const razorpay = getRazorpayClient();
   if (!razorpay) {
     return res.status(503).json({
@@ -220,16 +280,16 @@ app.post('/api/razorpay/verify-payment', async (req, res) => {
   }
 
   const {
-    razorpay_order_id: orderId,
+    razorpay_order_id: clientOrderId,
     razorpay_payment_id: paymentId,
     razorpay_signature: signature,
   } = req.body ?? {};
 
   if (
-    typeof orderId !== 'string' ||
+    typeof clientOrderId !== 'string' ||
     typeof paymentId !== 'string' ||
     typeof signature !== 'string' ||
-    !orderId ||
+    !clientOrderId ||
     !paymentId ||
     !signature
   ) {
@@ -239,42 +299,39 @@ app.post('/api/razorpay/verify-payment', async (req, res) => {
     });
   }
 
-  // 1. Cryptographic HMAC-SHA256 verification
-  const expectedSignature = crypto
-    .createHmac('sha256', RAZORPAY_KEY_SECRET)
-    .update(`${orderId}|${paymentId}`)
-    .digest('hex');
-
-  const sigBuf = Buffer.from(signature, 'utf8');
-  const expBuf = Buffer.from(expectedSignature, 'utf8');
-  if (sigBuf.length !== expBuf.length || !crypto.timingSafeEqual(sigBuf, expBuf)) {
-    return res.status(400).json({
-      verified: false,
-      error: 'Payment signature verification failed.',
-    });
-  }
-
-  // 2. Determine purchased entitlement from server-side order record (or Razorpay order notes)
-  let orderMeta = pendingOrders.get(orderId);
+  // Retrieve authoritative server-side order record (or fetch from Razorpay on cold-start)
+  let orderMeta = pendingOrders.get(clientOrderId);
   if (!orderMeta) {
     try {
-      const fetchedOrder = await razorpay.orders.fetch(orderId);
-      if (fetchedOrder.status !== 'paid' && Number(fetchedOrder.amount_paid) <= 0) {
-        return res.status(400).json({
-          verified: false,
-          error: 'Order has not been paid.',
-        });
-      }
+      const fetchedOrder = await razorpay.orders.fetch(clientOrderId);
       orderMeta = {
-        itemType: fetchedOrder.notes?.itemType === 'single' ? 'single' : 'full_vault',
+        orderId: fetchedOrder.id,
+        itemType:
+          fetchedOrder.notes?.itemType === 'single' ? 'single' : 'full_vault',
         promptId: fetchedOrder.notes?.promptId || null,
+        amount: fetchedOrder.amount,
+        currency: fetchedOrder.currency,
       };
     } catch {
       return res.status(400).json({
         verified: false,
-        error: 'Unable to verify order details.',
+        error: 'Unable to verify server order.',
       });
     }
+  }
+
+  const serverOrderId = orderMeta.orderId;
+  const expectedSignature = crypto
+    .createHmac('sha256', RAZORPAY_KEY_SECRET)
+    .update(`${serverOrderId}|${paymentId}`)
+    .digest('hex');
+
+  if (!timingSafeHexEqual(signature, expectedSignature)) {
+    console.error('Razorpay signature mismatch for order:', serverOrderId);
+    return res.status(400).json({
+      verified: false,
+      error: 'Payment signature verification failed.',
+    });
   }
 
   const cookies = parseCookies(req.headers.cookie);
@@ -294,18 +351,21 @@ app.post('/api/razorpay/verify-payment', async (req, res) => {
   }
 
   const combinedIds = [...new Set([...existingIds, ...newlyUnlocked])];
-  pendingOrders.delete(orderId);
+  pendingOrders.set(serverOrderId, { ...orderMeta, status: 'paid' });
   setEntitlementCookie(res, combinedIds);
 
   return res.json({
     verified: true,
     ...buildUnlockedPayload(combinedIds),
   });
-});
+};
+
+app.post('/api/verify-payment', handleVerifyPayment);
+app.post('/api/razorpay/verify-payment', handleVerifyPayment);
 
 if (!process.env.VERCEL) {
   app.listen(PORT, () => {
-    console.log(`Vibecodes Razorpay API running on http://localhost:${PORT}`);
+    console.log(`Bepro.ai Razorpay API running on http://localhost:${PORT}`);
   });
 }
 

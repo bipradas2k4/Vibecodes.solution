@@ -12,7 +12,10 @@ interface RazorpayHandlerResponse {
 
 interface RazorpayInstance {
   open: () => void;
-  on: (event: string, cb: (resp: { error?: { description?: string } }) => void) => void;
+  on: (
+    event: string,
+    cb: (resp: { error?: { description?: string } }) => void
+  ) => void;
 }
 
 declare global {
@@ -62,13 +65,20 @@ export async function startRazorpayCheckout(params: {
   promptId?: string;
   title: string;
 }): Promise<RazorpayVerifiedResult> {
+  const publicKeyId = import.meta.env.VITE_RAZORPAY_KEY_ID?.trim();
+  if (!publicKeyId) {
+    throw new Error(
+      'Razorpay public key (VITE_RAZORPAY_KEY_ID) is not configured.'
+    );
+  }
+
   await loadRazorpayCheckout();
 
   if (!window.Razorpay) {
     throw new Error('Razorpay Checkout is unavailable in this browser.');
   }
 
-  const orderRes = await fetch('/api/razorpay/create-order', {
+  const orderRes = await fetch('/api/create-order', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     credentials: 'include',
@@ -85,7 +95,7 @@ export async function startRazorpayCheckout(params: {
 
   return new Promise<RazorpayVerifiedResult>((resolve, reject) => {
     const rzp = new window.Razorpay!({
-      key: orderData.keyId,
+      key: publicKeyId,
       amount: orderData.amount,
       currency: orderData.currency,
       name: 'BEPRO.AI',
@@ -101,7 +111,7 @@ export async function startRazorpayCheckout(params: {
       },
       handler: async (response: RazorpayHandlerResponse) => {
         try {
-          const verifyRes = await fetch('/api/razorpay/verify-payment', {
+          const verifyRes = await fetch('/api/verify-payment', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             credentials: 'include',
