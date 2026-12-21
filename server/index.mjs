@@ -168,6 +168,9 @@ app.post('/api/razorpay/create-order', async (req, res) => {
 
   const amount =
     itemType === 'full_vault' ? FULL_VAULT_AMOUNT : SINGLE_PROMPT_AMOUNT;
+  if (!Number.isInteger(amount) || amount < 100) {
+    return res.status(400).json({ error: 'Order amount must be at least 100 paise.' });
+  }
   const receipt = `vc_${Date.now()}_${crypto.randomBytes(4).toString('hex')}`;
 
   try {
@@ -199,7 +202,8 @@ app.post('/api/razorpay/create-order', async (req, res) => {
     });
   } catch (err) {
     console.error('Razorpay order creation failed:', err);
-    return res.status(502).json({
+    const status = err?.statusCode === 401 ? 401 : 500;
+    return res.status(status).json({
       error:
         err?.error?.description ||
         'Failed to create Razorpay order. Check your Razorpay API keys.',
