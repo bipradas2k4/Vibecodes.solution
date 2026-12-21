@@ -28,4 +28,4 @@ Allow: /
 User-agent: Applebot-Extended
 Allow: /
 
-Sitemap: https://vibecodes.solution/sitemap.xml
+Sitemap: https://beproai.vercel.app/sitemap.xml

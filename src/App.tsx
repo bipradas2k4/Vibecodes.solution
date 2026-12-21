@@ -17,8 +17,39 @@ import { ViralReelsComingSoon } from './components/ViralReelsComingSoon';
 import { FaqSection } from './components/FaqSection';
 import { Footer } from './components/Footer';
 import { Reveal } from './components/Reveal';
+import {
+  LegalAndInfoPage,
+  type PageRoute,
+} from './components/LegalAndInfoPages';
+
+const VALID_ROUTES = new Set<PageRoute>([
+  '/',
+  '/about',
+  '/contact',
+  '/privacy-policy',
+  '/terms',
+  '/refund-policy',
+  '/shipping-delivery',
+]);
+
+function getInitialRoute(): PageRoute {
+  if (typeof window === 'undefined') return '/';
+  const path = window.location.pathname.replace(/\/+$/, '') || '/';
+  return VALID_ROUTES.has(path as PageRoute) ? (path as PageRoute) : '/';
+}
+
+const ROUTE_TITLES: Record<PageRoute, string> = {
+  '/': 'Vibecodes.solution — Battle-Tested Security Prompts for AI Coders',
+  '/about': 'About Us — Vibecodes.solution',
+  '/contact': 'Contact Us — Vibecodes.solution',
+  '/privacy-policy': 'Privacy Policy — Vibecodes.solution',
+  '/terms': 'Terms & Conditions — Vibecodes.solution',
+  '/refund-policy': 'Cancellation & Refund Policy — Vibecodes.solution',
+  '/shipping-delivery': 'Shipping & Digital Delivery Policy — Vibecodes.solution',
+};
 
 export function App() {
+  const [route, setRoute] = useState<PageRoute>(getInitialRoute);
   const [activeFilter, setActiveFilter] = useState<FilterTab>('ALL');
   const [unlockedIds, setUnlockedIds] = useState<Set<string>>(() => new Set());
   const [unlockedPromptTexts, setUnlockedPromptTexts] = useState<
@@ -52,6 +83,51 @@ export function App() {
 
   const paidPromptIds = PROMPTS_DATA.filter((p) => !p.isFree).map((p) => p.id);
   const isFullVaultUnlocked = paidPromptIds.every((id) => unlockedIds.has(id));
+
+  useEffect(() => {
+    document.title = ROUTE_TITLES[route];
+  }, [route]);
+
+  useEffect(() => {
+    const onPopState = () => {
+      setRoute(getInitialRoute());
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
+  const handleNavigate = (path: PageRoute) => {
+    if (window.location.pathname !== path) {
+      window.history.pushState({}, '', path);
+    }
+    setRoute(path);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleNavigateHome = (hash?: string) => {
+    if (route !== '/') {
+      window.history.pushState({}, '', hash ? `/${hash}` : '/');
+      setRoute('/');
+      if (hash) {
+        window.setTimeout(() => {
+          document
+            .getElementById(hash.replace(/^#/, ''))
+            ?.scrollIntoView({ behavior: 'smooth' });
+        }, 80);
+      } else {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+      return;
+    }
+
+    if (hash) {
+      document
+        .getElementById(hash.replace(/^#/, ''))
+        ?.scrollIntoView({ behavior: 'smooth' });
+    } else {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
 
   useEffect(() => {
     let active = true;
@@ -173,54 +249,62 @@ export function App() {
       <Navbar
         onOpenFullVault={handleOpenFullVault}
         onFilterFree={() => setActiveFilter('FREE (2)')}
+        onNavigateHome={handleNavigateHome}
+        currentRoute={route}
       />
 
       <main>
-        <Hero />
-        <MarqueeTicker />
-        <Reveal>
-          <PromptVault
-            prompts={prompts}
-            activeFilter={activeFilter}
-            onFilterChange={setActiveFilter}
-            unlockedIds={unlockedIds}
-            copiedId={copiedId}
-            onCopyPrompt={handleCopyPrompt}
-            onOpenModal={(prompt) => {
-              setPaymentError(null);
-              setIsFullVaultModal(false);
-              setModalPromptId(prompt.id);
-            }}
-            onOpenFullVault={handleOpenFullVault}
-          />
-        </Reveal>
-        <Reveal>
-          <ValueProposition />
-        </Reveal>
-        <Reveal>
-          <BeforeAfterShowcase />
-        </Reveal>
-        <Reveal>
-          <ViralReelsComingSoon onOpenFullVault={handleOpenFullVault} />
-        </Reveal>
-        <Reveal>
-          <PricingSection
-            onSelectStarter={() => {
-              setActiveFilter('FREE (2)');
-              document
-                .getElementById('vault')
-                ?.scrollIntoView({ behavior: 'smooth' });
-            }}
-            onOpenFullVault={handleOpenFullVault}
-            isFullVaultUnlocked={isFullVaultUnlocked}
-          />
-        </Reveal>
-        <Reveal>
-          <FaqSection />
-        </Reveal>
+        {route !== '/' ? (
+          <LegalAndInfoPage route={route} onNavigate={handleNavigate} />
+        ) : (
+          <>
+            <Hero />
+            <MarqueeTicker />
+            <Reveal>
+              <PromptVault
+                prompts={prompts}
+                activeFilter={activeFilter}
+                onFilterChange={setActiveFilter}
+                unlockedIds={unlockedIds}
+                copiedId={copiedId}
+                onCopyPrompt={handleCopyPrompt}
+                onOpenModal={(prompt) => {
+                  setPaymentError(null);
+                  setIsFullVaultModal(false);
+                  setModalPromptId(prompt.id);
+                }}
+                onOpenFullVault={handleOpenFullVault}
+              />
+            </Reveal>
+            <Reveal>
+              <ValueProposition />
+            </Reveal>
+            <Reveal>
+              <BeforeAfterShowcase />
+            </Reveal>
+            <Reveal>
+              <ViralReelsComingSoon onOpenFullVault={handleOpenFullVault} />
+            </Reveal>
+            <Reveal>
+              <PricingSection
+                onSelectStarter={() => {
+                  setActiveFilter('FREE (2)');
+                  document
+                    .getElementById('vault')
+                    ?.scrollIntoView({ behavior: 'smooth' });
+                }}
+                onOpenFullVault={handleOpenFullVault}
+                isFullVaultUnlocked={isFullVaultUnlocked}
+              />
+            </Reveal>
+            <Reveal>
+              <FaqSection />
+            </Reveal>
+          </>
+        )}
       </main>
 
-      <Footer />
+      <Footer onNavigate={handleNavigate} />
 
       <PromptModal
         prompt={modalPrompt}

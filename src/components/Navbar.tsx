@@ -1,14 +1,18 @@
 import React, { useState } from 'react';
 import { Menu, X } from 'lucide-react';
+import type { PageRoute } from './LegalAndInfoPages';
 
 interface NavbarProps {
   onOpenFullVault: () => void;
   onFilterFree: () => void;
+  onNavigateHome: (hash?: string) => void;
+  currentRoute?: PageRoute;
 }
 
 export const Navbar: React.FC<NavbarProps> = ({
   onOpenFullVault,
   onFilterFree,
+  onNavigateHome,
 }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
@@ -25,7 +29,11 @@ export const Navbar: React.FC<NavbarProps> = ({
       <div className="mx-auto flex max-w-[1360px] items-center justify-between px-5 py-4 lg:px-10 lg:py-5">
         {/* Left: Minimal geometric logo mark + wordmark */}
         <a
-          href="#"
+          href="/"
+          onClick={(e) => {
+            e.preventDefault();
+            onNavigateHome();
+          }}
           className="flex items-center gap-2.5 text-white focus:outline-none"
         >
           <svg
@@ -68,8 +76,10 @@ export const Navbar: React.FC<NavbarProps> = ({
             <a
               key={link.label}
               href={link.href}
-              onClick={() => {
+              onClick={(e) => {
+                e.preventDefault();
                 if (link.onClick) link.onClick();
+                onNavigateHome(link.href);
               }}
               className="text-[11px] font-semibold uppercase tracking-[0.14em] text-white/90 transition-colors hover:text-[#D4FA33]"
             >
@@ -113,9 +123,11 @@ export const Navbar: React.FC<NavbarProps> = ({
               <a
                 key={link.label}
                 href={link.href}
-                onClick={() => {
+                onClick={(e) => {
+                  e.preventDefault();
                   if (link.onClick) link.onClick();
                   setMobileMenuOpen(false);
+                  onNavigateHome(link.href);
                 }}
                 className="text-xs font-semibold uppercase tracking-[0.14em] text-white hover:text-[#D4FA33]"
               >

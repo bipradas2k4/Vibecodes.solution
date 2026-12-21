@@ -2,7 +2,7 @@
 
 > Curated marketplace of battle-tested engineering system prompts that stop AI coding assistants from leaking API keys, shipping broken auth, and writing vulnerable code.
 
-Canonical URL: https://vibecodes.solution/
+Canonical URL: https://beproai.vercel.app/
 
 ## Supported AI Coding Tools
 - Cursor
@@ -90,7 +90,10 @@ VERIFICATION CHECKLIST:
 6. **Dependency Confusion & Supply Chain Check** (`SECURITY`) — Catches hallucinated npm/PyPI packages, typosquatting, unpinned lockfiles, and risky `postinstall` scripts before they run.
 7. **Full-Stack Memory Leak & N+1 Refactor** (`REFACTORING`) — Refactors tangled AI-generated code into clean modules, fixes N+1 database loops, and cleans up unclosed listeners and timers.
 
-## Upcoming: Viral AI Reels Prompts (Included in ₹999 Lifetime Vault)
-- **3-Second Scroll-Stopper Hook Architect** (`SCRIPTING & RETENTION`)
-- **Cinematic AI Reel Storyboard & Camera Prompt** (`KLING / RUNWAY / SORA`)
-- **Kinetic Caption & SFX Pacing Blueprint** (`EDITING & VIRALITY`)
+## Compliance & Support Pages
+- About Us: https://beproai.vercel.app/about
+- Contact Us: https://beproai.vercel.app/contact
+- Privacy Policy: https://beproai.vercel.app/privacy-policy
+- Terms & Conditions: https://beproai.vercel.app/terms
+- Cancellation & Refund Policy: https://beproai.vercel.app/refund-policy
+- Shipping & Digital Delivery Policy: https://beproai.vercel.app/shipping-delivery
