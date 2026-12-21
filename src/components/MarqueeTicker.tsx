@@ -32,14 +32,10 @@ const TickerTrack: React.FC<{ reverse?: boolean }> = ({ reverse = false }) => {
 
 export const MarqueeTicker: React.FC = () => {
   return (
-    <div className="relative z-30 w-full overflow-hidden -mt-4 sm:-mt-6 pt-3 sm:pt-4 pb-6 sm:pb-8">
-      {/* Split flat background so top half matches Hero blue with zero white gap */}
+    <div className="relative z-30 w-full overflow-hidden -mt-8 sm:-mt-10 pt-2 pb-6 sm:pb-8">
+      {/* Bottom half fills #F8F9FA below the angled ribbons; top half stays transparent over Hero */}
       <div
-        className="pointer-events-none absolute inset-x-0 top-0 h-1/2 bg-[#2132D9]"
-        aria-hidden="true"
-      />
-      <div
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-[#F8F9FA]"
+        className="pointer-events-none absolute inset-x-0 top-1/2 bottom-0 bg-[#F8F9FA]"
         aria-hidden="true"
       />
 
