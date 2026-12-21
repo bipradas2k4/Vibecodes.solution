@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ArrowLeft, Check, Mail, MapPin, ShieldCheck } from 'lucide-react';
+import { ArrowLeft, Check, Mail, MapPin, Phone, ShieldCheck } from 'lucide-react';
 
 export type PageRoute =
   | '/'
@@ -139,7 +139,7 @@ export const LegalAndInfoPage: React.FC<LegalPageProps> = ({
                   </strong>{' '}
                   · Support:{' '}
                   <strong className="text-[#111111]">
-                    support@bepro.ai
+                    bepro318@gmail.com
                   </strong>
                 </p>
               </div>
@@ -166,7 +166,11 @@ export const LegalAndInfoPage: React.FC<LegalPageProps> = ({
                   </p>
                   <p className="flex items-center gap-2">
                     <Mail className="h-3.5 w-3.5 text-[#2132D9]" strokeWidth={2} />
-                    <span>support@bepro.ai</span>
+                    <span>bepro318@gmail.com</span>
+                  </p>
+                  <p className="flex items-center gap-2">
+                    <Phone className="h-3.5 w-3.5 text-[#2132D9]" strokeWidth={2} />
+                    <span>+91 7001008912</span>
                   </p>
                   <p className="flex items-center gap-2">
                     <MapPin className="h-3.5 w-3.5 text-[#2132D9]" strokeWidth={2} />
@@ -304,7 +308,7 @@ export const LegalAndInfoPage: React.FC<LegalPageProps> = ({
                 You may request deletion or clarification of any support
                 correspondence by emailing{' '}
                 <strong className="text-[#111111]">
-                  support@bepro.ai
+                  bepro318@gmail.com
                 </strong>
                 .
               </p>
@@ -389,7 +393,7 @@ export const LegalAndInfoPage: React.FC<LegalPageProps> = ({
                 back to your original payment method via Razorpay. To request a
                 refund, email{' '}
                 <strong className="text-[#111111]">
-                  support@bepro.ai
+                  bepro318@gmail.com
                 </strong>{' '}
                 with your Razorpay Payment ID.
               </p>
@@ -426,7 +430,7 @@ export const LegalAndInfoPage: React.FC<LegalPageProps> = ({
                 If your payment succeeds but your prompts do not unlock
                 immediately, contact{' '}
                 <strong className="text-[#111111]">
-                  support@bepro.ai
+                  bepro318@gmail.com
                 </strong>{' '}
                 with your Razorpay Order/Payment ID for manual fulfillment
                 within 24 hours.

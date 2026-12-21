@@ -113,7 +113,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
 
         <div className="mt-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-[11px] uppercase tracking-[0.12em] text-white/50">
           <span>© 2026 BEPRO.AI. ALL RIGHTS RESERVED.</span>
-          <span>SUPPORT@BEPRO.AI · WEST BENGAL, INDIA</span>
+          <span>BEPRO318@GMAIL.COM · +91 7001008912 · WEST BENGAL, INDIA</span>
         </div>
       </div>
     </footer>
