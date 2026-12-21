@@ -43,10 +43,10 @@ export const Hero: React.FC = () => {
             </div>
 
             <img
-              src="/hero-portrait.png"
+              src="/hero-portrait.webp"
               alt="Founder of Bepro.ai"
-              width={536}
-              height={1200}
+              width={400}
+              height={896}
               loading="eager"
               fetchPriority="high"
               className="block h-[440px] sm:h-[520px] lg:h-[610px] xl:h-[640px] w-auto object-contain object-bottom select-none pointer-events-none"

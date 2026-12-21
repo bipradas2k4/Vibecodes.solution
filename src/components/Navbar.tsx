@@ -38,10 +38,10 @@ export const Navbar: React.FC<NavbarProps> = ({
           className="flex items-center focus:outline-none"
         >
           <img
-            src="/logo.png"
+            src="/logo.webp"
             alt="Bepro.ai"
-            width={774}
-            height={252}
+            width={280}
+            height={83}
             className="h-8 sm:h-10 w-auto object-contain"
           />
         </a>

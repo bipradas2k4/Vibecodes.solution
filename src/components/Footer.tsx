@@ -26,10 +26,11 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
               className="inline-block focus:outline-none"
             >
               <img
-                src="/logo.png"
+                src="/logo.webp"
                 alt="Bepro.ai"
-                width={774}
-                height={252}
+                width={280}
+                height={83}
+                loading="lazy"
                 className="h-9 w-auto object-contain"
               />
             </a>

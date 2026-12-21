@@ -132,19 +132,37 @@ export function App() {
 
   useEffect(() => {
     let active = true;
-    fetchExistingEntitlement()
-      .then((data) => {
-        if (!active) return;
-        if (data.unlockedIds.length > 0) {
-          setUnlockedIds(new Set(data.unlockedIds));
-          setUnlockedPromptTexts(data.unlockedPrompts);
-        }
-      })
-      .catch(() => {
-        // Entitlement remains locked if API is unreachable
-      });
+    const loadEntitlement = () => {
+      fetchExistingEntitlement()
+        .then((data) => {
+          if (!active) return;
+          if (data.unlockedIds.length > 0) {
+            setUnlockedIds(new Set(data.unlockedIds));
+            setUnlockedPromptTexts(data.unlockedPrompts);
+          }
+        })
+        .catch(() => {
+          // Entitlement remains locked if API is unreachable
+        });
+    };
+
+    const win = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+
+    if (typeof win.requestIdleCallback === 'function') {
+      const id = win.requestIdleCallback(loadEntitlement, { timeout: 1500 });
+      return () => {
+        active = false;
+        win.cancelIdleCallback?.(id);
+      };
+    }
+
+    const timer = window.setTimeout(loadEntitlement, 300);
     return () => {
       active = false;
+      window.clearTimeout(timer);
     };
   }, []);
 
