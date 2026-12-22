@@ -5,7 +5,7 @@
       "destination": "/api"
     },
     {
-      "source": "/(about|contact|privacy-policy|terms|refund-policy|shipping-delivery)",
+      "source": "/(about|contact|privacy-policy|terms|refund-policy|shipping-delivery|antigravity-remote-guide)",
       "destination": "/index.html"
     }
   ]

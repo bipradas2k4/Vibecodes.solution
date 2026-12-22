@@ -24,6 +24,7 @@ import {
   LegalAndInfoPage,
   type PageRoute,
 } from './components/LegalAndInfoPages';
+import { AntigravityGuidePage } from './components/AntigravityGuidePage';
 
 const VALID_ROUTES = new Set<PageRoute>([
   '/',
@@ -33,6 +34,7 @@ const VALID_ROUTES = new Set<PageRoute>([
   '/terms',
   '/refund-policy',
   '/shipping-delivery',
+  '/antigravity-remote-guide',
 ]);
 
 function getInitialRoute(): PageRoute {
@@ -49,6 +51,8 @@ const ROUTE_TITLES: Record<PageRoute, string> = {
   '/terms': 'Terms & Conditions — Bepro.ai',
   '/refund-policy': 'Cancellation & Refund Policy — Bepro.ai',
   '/shipping-delivery': 'Shipping & Digital Delivery Policy — Bepro.ai',
+  '/antigravity-remote-guide':
+    'How to Control Desktop with Antigravity Agents from Mobile — Bepro.ai',
 };
 
 const CONSUMED_STORAGE_KEY = 'bepro_consumed_prompts';
@@ -384,7 +388,9 @@ export function App() {
       />
 
       <main>
-        {route !== '/' ? (
+        {route === '/antigravity-remote-guide' ? (
+          <AntigravityGuidePage onNavigate={handleNavigate} />
+        ) : route !== '/' ? (
           <LegalAndInfoPage route={route} onNavigate={handleNavigate} />
         ) : (
           <>
@@ -417,7 +423,7 @@ export function App() {
               <ViralReelsComingSoon onOpenFullVault={handleOpenFullVault} />
             </Reveal>
             <Reveal>
-              <AiKnowledgeGuide />
+              <AiKnowledgeGuide onNavigate={handleNavigate} />
             </Reveal>
             <Reveal>
               <PricingSection

@@ -8,15 +8,16 @@ export type PageRoute =
   | '/privacy-policy'
   | '/terms'
   | '/refund-policy'
-  | '/shipping-delivery';
+  | '/shipping-delivery'
+  | '/antigravity-remote-guide';
 
 interface LegalPageProps {
-  route: Exclude<PageRoute, '/'>;
+  route: Exclude<PageRoute, '/' | '/antigravity-remote-guide'>;
   onNavigate: (path: PageRoute) => void;
 }
 
 const PAGE_META: Record<
-  Exclude<PageRoute, '/'>,
+  Exclude<PageRoute, '/' | '/antigravity-remote-guide'>,
   { badge: string; title: string; subtitle: string; updated: string }
 > = {
   '/about': {

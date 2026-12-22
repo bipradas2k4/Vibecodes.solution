@@ -90,7 +90,8 @@ VERIFICATION CHECKLIST:
 6. **Dependency Confusion & Supply Chain Check** (`SECURITY`) — Catches hallucinated npm/PyPI packages, typosquatting, unpinned lockfiles, and risky `postinstall` scripts before they run.
 7. **Full-Stack Memory Leak & N+1 Refactor** (`REFACTORING`) — Refactors tangled AI-generated code into clean modules, fixes N+1 database loops, and cleans up unclosed listeners and timers.
 
-## Compliance & Support Pages
+## Compliance, Guides & Support Pages
+- Antigravity Mobile-to-Desktop Remote Control Guide: https://beproai.vercel.app/antigravity-remote-guide
 - About Us: https://beproai.vercel.app/about
 - Contact Us: https://beproai.vercel.app/contact
 - Privacy Policy: https://beproai.vercel.app/privacy-policy

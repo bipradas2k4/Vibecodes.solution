@@ -75,6 +75,13 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
               PRICING
             </a>
             <a
+              href="/antigravity-remote-guide"
+              onClick={(e) => handleRouteClick(e, '/antigravity-remote-guide')}
+              className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#D4FA33] hover:text-white"
+            >
+              ANTIGRAVITY GUIDE
+            </a>
+            <a
               href="/about"
               onClick={(e) => handleRouteClick(e, '/about')}
               className="text-[11px] font-semibold uppercase tracking-[0.14em] text-white/80 hover:text-[#D4FA33]"

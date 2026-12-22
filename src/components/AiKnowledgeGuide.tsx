@@ -1,5 +1,6 @@
 import React from 'react';
-import { BookOpen, Shield, Terminal } from 'lucide-react';
+import { ArrowRight, BookOpen, Shield, Terminal } from 'lucide-react';
+import type { PageRoute } from './LegalAndInfoPages';
 
 interface GuideArticle {
   id: string;
@@ -43,7 +44,13 @@ const GUIDE_ARTICLES: GuideArticle[] = [
   },
 ];
 
-export const AiKnowledgeGuide: React.FC = () => {
+interface AiKnowledgeGuideProps {
+  onNavigate: (path: PageRoute) => void;
+}
+
+export const AiKnowledgeGuide: React.FC<AiKnowledgeGuideProps> = ({
+  onNavigate,
+}) => {
   return (
     <section
       id="ai-security-guide"
@@ -64,12 +71,22 @@ export const AiKnowledgeGuide: React.FC = () => {
               WHY AI CODERS SHIP <span className="text-[#2132D9]">BUGS</span>
             </h2>
           </div>
-          <p className="max-w-[440px] text-sm leading-relaxed text-[#5A6072]">
-            Bepro.ai (<strong className="text-[#111111]">beproai.vercel.app</strong>)
-            publishes deterministic system-prompt rulesets engineered to prevent
-            the most common security and reliability failures in AI-assisted
-            software development.
-          </p>
+          <div className="max-w-[440px]">
+            <p className="text-sm leading-relaxed text-[#5A6072]">
+              Bepro.ai (<strong className="text-[#111111]">beproai.vercel.app</strong>)
+              publishes deterministic system-prompt rulesets engineered to prevent
+              the most common security and reliability failures in AI-assisted
+              software development.
+            </p>
+            <button
+              type="button"
+              onClick={() => onNavigate('/antigravity-remote-guide')}
+              className="mt-4 inline-flex items-center gap-2 rounded-full bg-[#D4FA33] border border-[#111111] px-5 py-2 text-[11px] font-extrabold uppercase tracking-[0.1em] text-[#111111] transition-colors hover:bg-[#111111] hover:text-white cursor-pointer"
+            >
+              <span>ANTIGRAVITY MOBILE-TO-DESKTOP GUIDE</span>
+              <ArrowRight className="h-3.5 w-3.5" strokeWidth={2} />
+            </button>
+          </div>
         </div>
 
         {/* 3-Column Editorial Guide Grid */}
