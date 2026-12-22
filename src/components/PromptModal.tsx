@@ -6,12 +6,14 @@ import {
   Copy,
   CreditCard,
   Download,
+  FileText,
   Loader2,
   Lock,
   ShieldCheck,
   X,
 } from 'lucide-react';
 import type { PromptItem } from '../data/prompts';
+import { downloadGuideAsPdf } from '../lib/pdfGuide';
 
 interface PromptModalProps {
   prompt: PromptItem | null;
@@ -56,6 +58,19 @@ export const PromptModal: React.FC<PromptModalProps> = ({
     a.download = `${item.id}.cursorrules.md`;
     a.click();
     URL.revokeObjectURL(url);
+    if (!item.isFree) {
+      onConsumeExport(item);
+    }
+  };
+
+  const handleDownloadPdf = (item: PromptItem) => {
+    if (!item.isFree && isConsumed) return;
+    downloadGuideAsPdf({
+      id: item.id,
+      title: item.title,
+      category: item.category,
+      content: item.fullPrompt,
+    });
     if (!item.isFree) {
       onConsumeExport(item);
     }
@@ -235,7 +250,7 @@ export const PromptModal: React.FC<PromptModalProps> = ({
                   </pre>
                 </div>
 
-                <div className="mt-6 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                <div className="mt-6 flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-3">
                   <button
                     type="button"
                     onClick={() => onCopyPrompt(prompt)}
@@ -259,8 +274,18 @@ export const PromptModal: React.FC<PromptModalProps> = ({
                   </button>
                   <button
                     type="button"
+                    onClick={() => handleDownloadPdf(prompt)}
+                    className="inline-flex items-center justify-center gap-2 rounded-full bg-[#D4FA33] border border-[#111111] px-5 py-3 text-xs font-extrabold uppercase tracking-[0.1em] text-[#111111] hover:bg-white transition-colors cursor-pointer"
+                  >
+                    <FileText className="h-4 w-4" strokeWidth={2} />
+                    <span>
+                      {prompt.isFree ? 'DOWNLOAD PDF' : 'PDF GUIDE (1 LEFT)'}
+                    </span>
+                  </button>
+                  <button
+                    type="button"
                     onClick={() => handleDownloadRules(prompt)}
-                    className="inline-flex items-center justify-center gap-2 rounded-full border border-[#111111] bg-white px-5 py-3 text-xs font-bold uppercase tracking-[0.1em] text-[#111111] hover:bg-[#D4FA33] transition-colors cursor-pointer"
+                    className="inline-flex items-center justify-center gap-2 rounded-full border border-[#111111] bg-white px-5 py-3 text-xs font-bold uppercase tracking-[0.1em] text-[#111111] hover:bg-[#F8F9FA] transition-colors cursor-pointer"
                   >
                     <Download className="h-4 w-4" strokeWidth={2} />
                     <span>

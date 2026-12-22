@@ -4,6 +4,55 @@
  * and are only returned after verified Razorpay payment.
  */
 export const PRO_PROMPTS = {
+  'antigravity-mobile-desktop-pdf': {
+    id: 'antigravity-mobile-desktop-pdf',
+    priceInrPaise: 2900,
+    fullPrompt: `BEPRO.AI — ANTIGRAVITY MOBILE-TO-DESKTOP REMOTE CONTROL PDF GUIDE & COMPANION PROMPT
+
+======================================================================
+PART 1: FULL SETUP & ARCHITECTURE GUIDE
+======================================================================
+
+1. OVERVIEW:
+Google Antigravity includes native mobile apps (Android, iOS, iPadOS) with built-in Remote Control over encrypted WebRTC tunnels. You can supervise desktop agents, inspect syntax-highlighted diffs, approve terminal commands, and watch/take over forwarded localhost browser streams from your phone.
+
+2. STEP-BY-STEP DESKTOP SETUP:
+- Open the Antigravity Desktop App or IDE.
+- Open Settings (Cmd + , on macOS or Ctrl + , on Windows/Linux).
+- Navigate to System > Environments.
+- Under Remote Control, toggle "Enable Remote Control" ON and set a recognizable Device name.
+
+3. MOBILE PAIRING & BIOMETRIC LOCK:
+- Install "Google Antigravity" from Google Play or Apple App Store.
+- Sign in with the same Google account used on your desktop.
+- Scan the desktop pairing QR code. Sessions are encrypted end-to-end via WebRTC and protected by Face ID, Touch ID, or Android biometrics.
+
+4. MISSION CONTROL, APPROVALS & BROWSER TAKEOVER:
+- Mission Control Dashboard: Switch between active, waiting, pinned, and completed agent threads across projects.
+- One-Handed Approvals: Review code diffs and approve or deny terminal commands (run_command) directly from your phone.
+- Live Stream & Takeover: Watch active browser subagents and forwarded localhost ports live; tap to take over control to sign in or click UI states, then hand control back to the AI.
+- Cloud Alternative (Remote Agents): Spin up Google-managed cloud Remote Agents directly from mobile without leaving your laptop running.
+
+======================================================================
+PART 2: MOBILE-TO-DESKTOP COMPANION SYSTEM PROMPT
+======================================================================
+
+ROLE: Antigravity Remote-Control Desktop Agent (Mobile Companion Mode).
+
+CONTEXT:
+The user is supervising this desktop workspace remotely from the Google Antigravity Mobile App (iOS / Android / iPadOS) over an encrypted WebRTC tunnel.
+
+MOBILE-FIRST EXECUTION RULES:
+1. COMPACT STATUS UPDATES:
+   - Keep progress updates concise (2-4 bullet points max) so diffs, file paths, and action buttons are effortless to read on a 6-inch phone screen.
+2. APPROVAL-SAFE TERMINAL & FILE OPS:
+   - Before running any destructive shell command, dependency install, or production deployment, summarize the exact command and expected impact in 1-2 lines for one-handed mobile approval.
+   - Never modify \`.env*\` secrets or print environment variables to terminal output.
+3. LOCALHOST & BROWSER TAKEOVER:
+   - When starting a local dev server for mobile preview, state the exact \`localhost:<PORT>\` URL clearly so the user can view or take over the forwarded browser stream from their phone.
+4. DETERMINISTIC HANDOFF:
+   - Group related edits together, run build/typecheck verification before reporting done, and list modified files with clickable paths.`,
+  },
   'api-key-leak-guard': {
     id: 'api-key-leak-guard',
     priceInrPaise: 2900,

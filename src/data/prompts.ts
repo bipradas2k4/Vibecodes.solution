@@ -19,6 +19,21 @@ export interface PromptItem {
  */
 export const PROMPTS_DATA: PromptItem[] = [
   {
+    id: 'antigravity-mobile-desktop-pdf',
+    title: 'Antigravity Mobile-to-Desktop Control PDF Guide',
+    category: 'AUTH & API',
+    description:
+      'Complete PDF guide + system prompt for pairing the Antigravity mobile app with desktop agents, approving commands, and streaming localhost.',
+    isFree: false,
+    price: 29,
+    isFeaturedLime: false,
+    previewSnippet: `// ANTIGRAVITY REMOTE CONTROL PDF GUIDE + PROMPT
+1. Settings > System > Environments > Enable Remote Control
+2. Pair Android/iOS via QR + Biometric WebRTC Tunnel
+3. Includes Mobile Companion System Prompt (PDF + .md)`,
+    fullPrompt: '',
+  },
+  {
     id: 'env-gitignore-hardener',
     title: 'Environment Variable & Gitignore Hardener',
     category: 'SECURITY',

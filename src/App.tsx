@@ -389,7 +389,14 @@ export function App() {
 
       <main>
         {route === '/antigravity-remote-guide' ? (
-          <AntigravityGuidePage onNavigate={handleNavigate} />
+          <AntigravityGuidePage
+            onNavigate={handleNavigate}
+            onUnlockGuide={() => {
+              setPaymentError(null);
+              setIsFullVaultModal(false);
+              setModalPromptId('antigravity-mobile-desktop-pdf');
+            }}
+          />
         ) : route !== '/' ? (
           <LegalAndInfoPage route={route} onNavigate={handleNavigate} />
         ) : (

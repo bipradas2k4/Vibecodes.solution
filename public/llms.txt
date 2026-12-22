@@ -80,9 +80,10 @@ VERIFICATION CHECKLIST:
 
 ---
 
-## Pro Vault Prompts (₹29 each or ₹999 Lifetime Vault)
+## Pro Vault Prompts & PDF Guides (₹29 each or ₹999 Lifetime Vault)
 
-1. **API Key Leak Prevention Guard** (`SECURITY`) — Forces AI coding agents to isolate secrets into server-only modules, block `NEXT_PUBLIC_`/`VITE_` exposure, and scan diffs before commit.
+1. **Antigravity Mobile-to-Desktop Control PDF Guide** (`AUTH & API`) — Complete downloadable PDF guide + companion system prompt for pairing the Antigravity mobile app with desktop agents, approving commands, and streaming localhost.
+2. **API Key Leak Prevention Guard** (`SECURITY`) — Forces AI coding agents to isolate secrets into server-only modules, block `NEXT_PUBLIC_`/`VITE_` exposure, and scan diffs before commit.
 2. **Zero-Trust JWT & Session Rotation** (`AUTH & API`) — Replaces naive `localStorage` tokens and long-lived JWTs with `HttpOnly` `SameSite` cookies, refresh token rotation, and reuse detection.
 3. **Production Rate-Limiting & DDoS Shield** (`SECURITY`) — Adds sliding-window rate limits, per-IP and per-user quotas, payload size caps, and brute-force lockouts on auth and AI endpoints.
 4. **Stripe & Razorpay Webhook Verifier** (`AUTH & API`) — Enforces raw-body HMAC signature verification, idempotent event processing, and replay-attack prevention.
